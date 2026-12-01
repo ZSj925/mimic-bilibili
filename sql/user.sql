@@ -1,3 +1,10 @@
+# 建库
+CREATE DATABASE IF NOT EXISTS `bilibili`
+    DEFAULT CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
+USE `bilibili`;
+
+# 创建user表
 CREATE TABLE `user` (
                         `id`          BIGINT UNSIGNED NOT NULL COMMENT '用户ID',
                         `username`    VARCHAR(32)     NOT NULL COMMENT '登录名/手机号',
