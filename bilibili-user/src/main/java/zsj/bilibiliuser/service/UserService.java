@@ -4,6 +4,7 @@ import zsj.bilibilicommon.result.Result;
 import zsj.bilibiliuser.pojo.dto.LoginDTO;
 import zsj.bilibiliuser.pojo.dto.RegisterDTO;
 import zsj.bilibiliuser.pojo.vo.RegisterVO;
+import zsj.bilibiliuser.pojo.vo.UserVO;
 
 public interface UserService {
 
@@ -22,4 +23,18 @@ public interface UserService {
      * @return
      */
     Result<RegisterVO> register(RegisterDTO reg);
+
+    /**
+     * 获取当前用户的信息
+     *
+     * @return
+     */
+    Result<UserVO> getCurrentUser();
+
+    /**
+     * 根据id查询用户
+     * @return
+     */
+    Result<UserVO> getIdByUser(Long id);
+
 }

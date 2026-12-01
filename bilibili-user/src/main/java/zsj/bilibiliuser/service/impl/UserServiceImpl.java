@@ -2,7 +2,6 @@ package zsj.bilibiliuser.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,14 +13,17 @@ import zsj.bilibiliuser.pojo.dto.LoginDTO;
 import zsj.bilibiliuser.pojo.dto.RegisterDTO;
 import zsj.bilibiliuser.pojo.entity.UserEntity;
 import zsj.bilibiliuser.pojo.vo.RegisterVO;
+import zsj.bilibiliuser.pojo.vo.UserVO;
 import zsj.bilibiliuser.service.UserService;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
-    /** 使用spring-security-crypto依赖。
-     * 在由 framework 的 PasswordConfig 注册的 BCrypt 实现 */
+    /**
+     * 使用spring-security-crypto依赖。
+     * 在由 framework 的 PasswordConfig 注册的 BCrypt 实现
+     */
     private final PasswordEncoder encoder;
 
     public UserServiceImpl(UserMapper userMapper, PasswordEncoder encoder) {
@@ -29,8 +31,11 @@ public class UserServiceImpl implements UserService {
         this.encoder = encoder;
     }
 
+
     /**
-     * 登录接口的业务层方法
+     *
+     * @param login 登录参数（用户名 + 明文密码）
+     * @return
      */
     @Override
     public Result<String> login(LoginDTO login) {
@@ -96,5 +101,45 @@ public class UserServiceImpl implements UserService {
 
         //5.返回给前端参数
         return Result.ok(registerVO);
+    }
+
+    /**
+     * 获取当前用户的信息
+     *
+     * @return UserVo:返回给前端的数据
+     */
+    @Override
+    public Result<UserVO> getCurrentUser() {
+
+        // 1. 获取当前用户的id
+        long id = StpUtil.getLoginIdAsLong();
+
+        //2.直接调用其他业务
+        return getIdByUser(id);
+    }
+
+    /**
+     * 根据id查询用户
+     *
+     * @return
+     */
+    @Override
+    public Result<UserVO> getIdByUser(Long id) {
+        UserEntity user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_FOUND);
+        }
+        // 3. 组装 VO
+        UserVO vo = new UserVO();
+        vo.setId(user.getId());
+        vo.setNickname(user.getNickname());
+        vo.setAvatar(user.getAvatar());
+        vo.setSignature(user.getSignature());
+        vo.setGender(user.getGender());
+        vo.setLevel(user.getLevel());
+        vo.setCreateTime(user.getCreateTime());
+
+        // 4. 返回前端
+        return Result.ok(vo);
     }
 }
