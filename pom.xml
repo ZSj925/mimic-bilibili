@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.13</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>ZSJ</groupId>
+    <artifactId>mimic-bilibili</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>mimic-bilibili</name>
+    <description>mimic-bilibili</description>
+
+    <!--项目地址-->
+    <url>https://github.com/</url>
+
+    <!--打包方式-->
+    <packaging>pom</packaging>
+
+    <!--聚合子模块-->
+    <modules>
+        <module>bilibili-common</module>
+        <module>bilibili-framework</module>
+        <module>bilibili-user</module>
+        <module>bilibili-web</module>
+    </modules>
+
+    <!--JDK-->
+    <properties>
+        <java.version>17</java.version>
+        <mybatis-plus.version>3.5.18</mybatis-plus.version>
+        <sa-token.version>1.46.0</sa-token.version>
+    </properties>
+
+    <!--统一版本-->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-framework</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-user</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!--第三方插件-->
+            <!--mybatis-plus核心插件-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!--解析和改写 SQL 语句（使用分页，多租户的支持）-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- sa-token -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <!--公共依赖-->
+    <dependencies>
+        <!--日志-->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>
