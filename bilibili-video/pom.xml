@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>ZSJ</groupId>
+        <artifactId>mimic-bilibili</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath> <!-- lookup parent from repository -->
+    </parent>
+
+    <artifactId>bilibili-video</artifactId>
+    <name>bilibili-video</name>
+    <description>bilibili-video</description>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>ZSJ</groupId>
+            <artifactId>bilibili-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ZSJ</groupId>
+            <artifactId>bilibili-user</artifactId>
+        </dependency>
+
+
+    </dependencies>
+
+</project>

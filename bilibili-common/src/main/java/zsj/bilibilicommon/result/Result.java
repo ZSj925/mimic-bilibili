@@ -74,12 +74,4 @@ public class Result<T> implements Serializable {
     public static <T> Result<T> fail(ResultCode resultCode, String message) {
         return new Result<>(resultCode.getCode(), message, null);
     }
-    /**
-     * 判断code状态码是否为 0（是否成功调用）
-     *
-     * @return
-     */
-    public boolean isSuccess() {
-        return code == SUCCESS_CODE;
-    }
 }

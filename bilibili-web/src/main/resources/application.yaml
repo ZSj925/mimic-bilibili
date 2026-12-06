@@ -6,9 +6,15 @@
 spring:
   application:
     name: bilibili-web
-  # 加载开发环境（必须缩进在 spring 下，否则不会生效）
+  # 加载开发环境
   profiles:
     active: dev
+  # 文件上传大小限制
+  servlet:
+    multipart:
+      # 视频上限 500MB，这里留一点余量；业务层还会按 type 再校验一次
+      max-file-size: 500MB
+      max-request-size: 510MB
 
 server:
   # 端口
@@ -33,4 +39,3 @@ sa-token:
   token-style: uuid
   # 是否输出操作日志
   is-log: true
-

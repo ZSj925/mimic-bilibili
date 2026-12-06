@@ -26,6 +26,7 @@
         <module>bilibili-common</module>
         <module>bilibili-framework</module>
         <module>bilibili-user</module>
+        <module>bilibili-video</module>
         <module>bilibili-web</module>
     </modules>
 
@@ -54,6 +55,12 @@
                 <artifactId>bilibili-user</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-video</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
 
             <!--第三方插件-->
             <!--mybatis-plus核心插件-->

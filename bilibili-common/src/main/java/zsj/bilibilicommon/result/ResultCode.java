@@ -37,7 +37,11 @@ public enum ResultCode {
     USERNAME_EXISTS(10001, "用户名已被占用", 409),
     USER_NOT_FOUND(10002, "用户不存在", 404),
     PASSWORD_ERROR(10003, "用户名或密码错误", 401),
-    ACCOUNT_BANNED(10004, "账号已被封禁", 403);
+    ACCOUNT_BANNED(10004, "账号已被封禁", 403),
+
+    // ==================== 2xxxx 视频域业务码 ====================
+    CATEGORY_NOT_FOUND(20001, "分区不存在", 404),
+    VIDEO_NOT_FOUND(20002, "视频不存在", 404);
 
     private final int code;
     private final String message;
