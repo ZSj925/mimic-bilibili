@@ -13,11 +13,20 @@ import zsj.bilibiliuser.pojo.dto.LoginDTO;
 import zsj.bilibiliuser.pojo.dto.RegisterDTO;
 import zsj.bilibiliuser.pojo.entity.UserEntity;
 import zsj.bilibiliuser.pojo.vo.RegisterVO;
+import zsj.bilibiliuser.pojo.vo.UserMeVO;
 import zsj.bilibiliuser.pojo.vo.UserVO;
 import zsj.bilibiliuser.service.UserService;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    /**
+     * 注册时赠送的初始硬币数。
+     *
+     * <p>投币功能依赖 {@code user.coin}，若不赠送则新用户永远无法投币
+     * （会一直返回 30002 硬币余额不足）。</p>
+     */
+    private static final int INITIAL_COIN = 100;
 
     private final UserMapper userMapper;
     /**
@@ -46,10 +55,10 @@ public class UserServiceImpl implements UserService {
 
         //2.判断数据：用户不存在 和 密码错误 合并成同一个提示，防止用户名枚举
         if (user == null || !encoder.matches(login.getPassword(), user.getPassword())) {
-            return Result.fail("用户名或密码错误");
+            throw new BusinessException(ResultCode.PASSWORD_ERROR);
         }
         if (user.getStatus() == 0) {
-            return Result.fail("账号已被封禁");
+            throw new BusinessException(ResultCode.ACCOUNT_BANNED);
         }
 
         //3.建立登录态
@@ -81,7 +90,7 @@ public class UserServiceImpl implements UserService {
         user.setNickname(dto.getNickname());//昵称
         user.setGender(dto.getGender());//性别
         user.setLevel(0);//等级
-        user.setCoin(0);//硬币
+        user.setCoin(INITIAL_COIN);//硬币：注册赠送，否则无法投币
         user.setStatus(1);//正常用户
 
         // 3. 唯一索引兜底：并发下两个请求都通过了第 1 步
@@ -104,18 +113,34 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * 获取当前用户的信息
+     * 获取当前用户的信息（含硬币余额）
      *
-     * @return UserVo:返回给前端的数据
+     * @return UserMeVO:返回给前端的数据
      */
     @Override
-    public Result<UserVO> getCurrentUser() {
+    public Result<UserMeVO> getCurrentUser() {
 
         // 1. 获取当前用户的id
         long id = StpUtil.getLoginIdAsLong();
 
-        //2.直接调用其他业务
-        return getIdByUser(id);
+        // 2. 直接查库，当前用户需要额外返回 coin 等私有字段
+        UserEntity user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_FOUND);
+        }
+
+        // 3. 组装 VO
+        UserMeVO vo = new UserMeVO();
+        vo.setId(user.getId());
+        vo.setNickname(user.getNickname());
+        vo.setAvatar(user.getAvatar());
+        vo.setSignature(user.getSignature());
+        vo.setGender(user.getGender());
+        vo.setLevel(user.getLevel());
+        vo.setCoin(user.getCoin());
+        vo.setCreateTime(user.getCreateTime());
+
+        return Result.ok(vo);
     }
 
     /**

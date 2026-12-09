@@ -379,13 +379,14 @@ registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
     "signature": "",
     "gender": 1,
     "level": 0,
+    "coin": 100,
     "createTime": "2026-12-08 18:23:09"
   },
   "timestamp": 1796725397108
 }
 ```
 
-**响应字段（`UserVO`）**
+**响应字段（`UserMeVO`）**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -395,7 +396,10 @@ registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
 | signature | string | 个性签名，未设置为空串 |
 | gender | int | 0 保密 / 1 男 / 2 女 |
 | level | int | 等级，注册时为 0 |
+| coin | int | 硬币余额，投币前用它判断是否够用 |
 | createTime | string | 注册时间，`yyyy-MM-dd HH:mm:ss` |
+
+> 该接口返回 `UserMeVO`（含 `coin`）；`GET /users/{id}` 返回 `UserVO`（不含 `coin`），避免泄露他人余额。
 
 **错误**
 
@@ -434,8 +438,8 @@ registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
 
 | # | 问题 | 现状 |
 | --- | --- | --- |
-| 1 | `RegisterVO.id` 序列化为**数字**（`2130246798290190337`），而 `UserVO.id`、`VideoIdVO.id` 等均为字符串 | `RegisterVO.id` 未加 `@JsonSerialize(ToStringSerializer.class)`，前端用它做后续请求时会丢精度。属实现不一致 |
-| 2 | 登录失败返回 `code = -1` + HTTP 200，与 `ResultCode.PASSWORD_ERROR(10003)` / `ACCOUNT_BANNED(10004)` 的定义不符 | 这两个错误码当前无任何接口使用 |
+| 1 | ~~`RegisterVO.id` 序列化为数字~~ | **已修复**：已加 `@JsonSerialize(ToStringSerializer.class)`，统一返回字符串 |
+| 2 | ~~登录失败返回 `code = -1` + HTTP 200~~ | **已修复**：改为抛 `BusinessException`，返回 401/10003 与 403/10004 |
 | 3 | `GET /videos` 的 `size` 上限为 50（DTO `@Max(50)`），而 `PaginationInnerInterceptor` 的 `maxLimit` 为 500 | 实际生效的是 DTO 的 50 |
 | 4 | 弹幕、评论、点赞、投币模块的接口契约 | 代码与数据库均不存在，见各模块文档的待确认清单 |
 

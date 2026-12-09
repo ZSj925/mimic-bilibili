@@ -4,6 +4,7 @@ import zsj.bilibilicommon.result.Result;
 import zsj.bilibiliuser.pojo.dto.LoginDTO;
 import zsj.bilibiliuser.pojo.dto.RegisterDTO;
 import zsj.bilibiliuser.pojo.vo.RegisterVO;
+import zsj.bilibiliuser.pojo.vo.UserMeVO;
 import zsj.bilibiliuser.pojo.vo.UserVO;
 
 public interface UserService {
@@ -25,11 +26,11 @@ public interface UserService {
     Result<RegisterVO> register(RegisterDTO reg);
 
     /**
-     * 获取当前用户的信息
+     * 获取当前用户的信息（含硬币余额等仅本人可见字段）
      *
      * @return
      */
-    Result<UserVO> getCurrentUser();
+    Result<UserMeVO> getCurrentUser();
 
     /**
      * 根据id查询用户

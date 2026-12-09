@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import zsj.bilibilicommon.result.Result;
+import zsj.bilibiliuser.pojo.vo.UserMeVO;
 import zsj.bilibiliuser.pojo.vo.UserVO;
 import zsj.bilibiliuser.service.UserService;
 
@@ -28,10 +29,10 @@ public class UserController {
     /**
      * 获取当前用户的信息
      *
-     * @return
+     * @return 含硬币余额等仅本人可见字段
      */
     @GetMapping("me")
-    public Result<UserVO> getCurrentUser() {
+    public Result<UserMeVO> getCurrentUser() {
         return userService.getCurrentUser();
     }
 

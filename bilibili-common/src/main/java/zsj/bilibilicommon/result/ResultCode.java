@@ -47,7 +47,6 @@ public enum ResultCode {
     COMMENT_REPLY_LIMIT(20005, "只能回复一级评论", 400),
 
     // ==================== 3xxxx 互动域业务码 ====================
-    INTERACTION_VIDEO_NOT_FOUND(30001, "视频不存在", 404),
     COIN_NOT_ENOUGH(30002, "硬币余额不足", 400),
     COIN_LIMIT_EXCEEDED(30003, "该视频投币数已达上限", 400);
 

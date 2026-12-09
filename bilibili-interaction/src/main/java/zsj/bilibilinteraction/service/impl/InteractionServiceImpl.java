@@ -267,11 +267,14 @@ public class InteractionServiceImpl implements InteractionService {
 
     /**
      * 校验视频存在且已发布，返回视频实体。
+     *
+     * <p>统一使用视频域的 {@link ResultCode#VIDEO_NOT_FOUND}（20002），
+     * 不再单独定义互动域「视频不存在」错误码，避免前端处理两套。</p>
      */
     private VideoEntity checkVideo(Long videoId) {
         VideoEntity video = videoMapper.selectById(videoId);
         if (video == null || video.getStatus() == null || video.getStatus() != 1) {
-            throw new BusinessException(ResultCode.INTERACTION_VIDEO_NOT_FOUND);
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
         }
         return video;
     }
