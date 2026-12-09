@@ -25,6 +25,10 @@
             <groupId>ZSJ</groupId>
             <artifactId>bilibili-video</artifactId>
         </dependency>
+        <dependency>
+            <groupId>ZSJ</groupId>
+            <artifactId>bilibili-interaction</artifactId>
+        </dependency>
         <!--第三方插件-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

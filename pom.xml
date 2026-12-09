@@ -27,6 +27,7 @@
         <module>bilibili-framework</module>
         <module>bilibili-user</module>
         <module>bilibili-video</module>
+        <module>bilibili-interaction</module>
         <module>bilibili-web</module>
     </modules>
 
@@ -58,6 +59,11 @@
             <dependency>
                 <groupId>ZSJ</groupId>
                 <artifactId>bilibili-video</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-interaction</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

@@ -41,7 +41,12 @@ public enum ResultCode {
 
     // ==================== 2xxxx 视频域业务码 ====================
     CATEGORY_NOT_FOUND(20001, "分区不存在", 404),
-    VIDEO_NOT_FOUND(20002, "视频不存在", 404);
+    VIDEO_NOT_FOUND(20002, "视频不存在", 404),
+
+    // ==================== 3xxxx 互动域业务码 ====================
+    INTERACTION_VIDEO_NOT_FOUND(30001, "视频不存在", 404),
+    COIN_NOT_ENOUGH(30002, "硬币余额不足", 400),
+    COIN_LIMIT_EXCEEDED(30003, "该视频投币数已达上限", 400);
 
     private final int code;
     private final String message;
