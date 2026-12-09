@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -17,6 +18,8 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 import zsj.bilibilicommon.exception.BusinessException;
 import zsj.bilibilicommon.result.Result;
 import zsj.bilibilicommon.result.ResultCode;
+
+import java.util.List;
 
 /**
  * 全局异常处理类。
@@ -45,11 +48,30 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * @Valid 参数校验失败：取第一条错误信息返回
+     * @Valid 参数校验失败：取第一条错误信息返回。
+     *
+     * <p>注意：查询参数绑定到 DTO 时类型转换失败，抛出的也是
+     * MethodArgumentNotValidException（它是 BindException 的子类），
+     * 此时 FieldError 没有自定义提示，只有英文转换异常信息。
+     * 这种情况需要单独识别，否则会把英文信息透给前端。</p>
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> handleValid(MethodArgumentNotValidException e) {
-        String message = e.getBindingResult().getFieldErrors().stream()
+        List<FieldError> fieldErrors = e.getBindingResult().getFieldErrors();
+
+        // 类型转换失败：FieldError 没有 message，只有默认的转换异常描述
+        boolean typeMismatch = fieldErrors.stream()
+                .anyMatch(err -> err.isBindingFailure());
+        if (typeMismatch) {
+            String field = fieldErrors.stream()
+                    .filter(FieldError::isBindingFailure)
+                    .map(FieldError::getField)
+                    .findFirst()
+                    .orElse("参数");
+            return build(ResultCode.PARAM_TYPE_ERROR, "参数类型不正确：" + field);
+        }
+
+        String message = fieldErrors.stream()
                 .map(FieldError::getDefaultMessage)
                 .findFirst()
                 .orElse("参数不合法");
@@ -78,6 +100,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Result<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return build(ResultCode.PARAM_TYPE_ERROR, "参数类型不正确：" + e.getName());
+    }
+
+    /**
+     * 查询参数绑定到 DTO 时类型转换失败（非 @Valid 校验场景），
+     * 例如 /videos/1/danmaku?start=abc 的 start 不是数字。
+     */
+    @ExceptionHandler(BindException.class)
+    public ResponseEntity<Result<Void>> handleBind(BindException e) {
+        String field = e.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getField)
+                .findFirst()
+                .orElse("参数");
+        return build(ResultCode.PARAM_TYPE_ERROR, "参数类型不正确：" + field);
     }
 
     /**
