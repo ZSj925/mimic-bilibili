@@ -33,6 +33,10 @@
             <groupId>ZSJ</groupId>
             <artifactId>bilibili-danmaku</artifactId>
         </dependency>
+        <dependency>
+            <groupId>ZSJ</groupId>
+            <artifactId>bilibili-comment</artifactId>
+        </dependency>
         <!--第三方插件-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

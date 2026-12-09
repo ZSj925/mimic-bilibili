@@ -29,6 +29,7 @@
         <module>bilibili-video</module>
         <module>bilibili-interaction</module>
         <module>bilibili-danmaku</module>
+        <module>bilibili-comment</module>
         <module>bilibili-web</module>
     </modules>
 
@@ -70,6 +71,11 @@
             <dependency>
                 <groupId>ZSJ</groupId>
                 <artifactId>bilibili-danmaku</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ZSJ</groupId>
+                <artifactId>bilibili-comment</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
