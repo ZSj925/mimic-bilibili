@@ -44,16 +44,6 @@ public class VideoController {
     }
 
     /**
-     * 视频列表
-     *
-     * @return
-     */
-    @GetMapping("/videos")
-    public Result<PageVO<VideoCardVO>> list(@Valid VideoListDTO query) {
-        return videoService.list(query);
-    }
-
-    /**
      * 投稿
      *
      * @param dto 投稿参数
@@ -63,6 +53,17 @@ public class VideoController {
     public Result<VideoIdVO> create(@Valid @RequestBody VideoCreateDTO dto) {
         return videoService.create(dto);
     }
+
+    /**
+     * 视频列表
+     *
+     * @return
+     */
+    @GetMapping("/videos")
+    public Result<PageVO<VideoCardVO>> list(@Valid VideoListDTO query) {
+        return videoService.list(query);
+    }
+
 
     /**
      * 视频详情

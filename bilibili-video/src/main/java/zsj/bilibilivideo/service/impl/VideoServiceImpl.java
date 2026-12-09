@@ -40,9 +40,9 @@ import java.util.stream.Collectors;
 @Service
 public class VideoServiceImpl implements VideoService {
 
-    private VideoMapper videoMapper;
-    private UserMapper userMapper;
-    private CategoryMapper categoryMapper;
+    private final VideoMapper videoMapper;
+    private final UserMapper userMapper;
+    private final CategoryMapper categoryMapper;
     private final AliyunOssProperties ossProperties;
 
     public VideoServiceImpl(VideoMapper videoMapper, UserMapper userMapper, CategoryMapper categoryMapper,
@@ -66,39 +66,101 @@ public class VideoServiceImpl implements VideoService {
                 .orderByAsc(CategoryEntity::getSort)
                 .orderByAsc(CategoryEntity::getId);
 
+        //执行sql语句把数据都放到List列表中
         List<CategoryEntity> categories = categoryMapper.selectList(wrapper);
         if (categories.isEmpty()) {
             return Collections.emptyList();
         }
 
         // 2. 转 VO 并按 id 建索引
+        //创建一个map
         Map<Integer, categoryVO> voMap = new HashMap<>(categories.size());
         for (CategoryEntity category : categories) {
             categoryVO vo = new categoryVO();
             vo.setId(category.getId());
             vo.setName(category.getName());
-            voMap.put(category.getId(), vo);
+            voMap.put(category.getId(), vo); //把所有vo都放到map键值对中，第二次循环在排列
         }
 
         // 3. 第二遍组树：parentId = 0 进根列表，否则挂到父节点下
-        List<categoryVO> roots = new ArrayList<>();
+        List<categoryVO> roots = new ArrayList<>();//创建父列表集合
         for (CategoryEntity category : categories) {
+
+            //获取循环对应的数据
             categoryVO vo = voMap.get(category.getId());
+
             Integer parentId = category.getParentId();
+            //判断是否父id为0，是的话放到roots根节点集合中
             if (parentId == null || parentId == 0) {
                 roots.add(vo);
                 continue;
             }
+
+            //上面判断不是一级分类的话，就寻找他的父id对应的vo
             categoryVO parent = voMap.get(parentId);
             if (parent == null) {
                 // 父分区停用或数据异常，直接跳过，不影响其他分区
                 log.warn("分区 {} 的父分区 {} 不存在或已停用，已跳过", category.getId(), parentId);
                 continue;
             }
+            //找到对应的一级分类后，添加到children[]中
             parent.getChildren().add(vo);
         }
 
         return roots;
+    }
+
+    /**
+     * 投稿
+     *
+     * @param dto 投稿参数
+     * @return 新视频 ID
+     */
+    @Override
+    public Result<VideoIdVO> create(VideoCreateDTO dto) {
+        // 1. 校验分区：必须存在、启用、且是叶子分区
+        CategoryEntity category = categoryMapper.selectById(dto.getCategoryId());
+        if (category == null || category.getStatus() == null || category.getStatus() != 1) {
+            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "分区不存在或已停用");
+        }
+        Long childCount = categoryMapper.selectCount(
+                new LambdaQueryWrapper<CategoryEntity>()
+                        .eq(CategoryEntity::getParentId, dto.getCategoryId()));
+        if (childCount > 0) {
+            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "只能选择子分区");
+        }
+
+        // 2. 校验 URL 属于当前 OSS 域名，防止提交任意外链
+        checkOssUrl(dto.getCoverUrl(), "封面");
+        checkOssUrl(dto.getVideoUrl(), "视频");
+
+        // 3. 组装实体，userId 从 token 取，计数初始化为 0
+        VideoEntity entity = new VideoEntity();
+        entity.setUserId(StpUtil.getLoginIdAsLong());
+        entity.setCategoryId(dto.getCategoryId());
+        entity.setTitle(dto.getTitle());
+        entity.setCoverUrl(dto.getCoverUrl());
+        entity.setVideoUrl(dto.getVideoUrl());
+        entity.setDescription(dto.getDescription() == null ? "" : dto.getDescription());
+        entity.setDuration(dto.getDuration());
+        entity.setPlayCount(0);
+        entity.setDanmakuCount(0);
+        entity.setCommentCount(0);
+        entity.setLikeCount(0);
+        entity.setCoinCount(0);
+        entity.setFavoriteCount(0);
+        // 新稿件直接发布，不做审核
+        entity.setStatus(1);
+
+        // 4. 插入，主键由 MyBatis-Plus 雪花算法生成
+        videoMapper.insert(entity);
+
+        log.info("投稿成功，videoId={}, userId={}", entity.getId(), entity.getUserId());
+
+        // 5. 返回新视频 ID
+        VideoIdVO vo = new VideoIdVO();
+        vo.setId(entity.getId());
+        return Result.ok(vo);
     }
 
     /**
@@ -156,85 +218,6 @@ public class VideoServiceImpl implements VideoService {
 
     }
 
-
-    /**
-     * 投稿
-     *
-     * @param dto 投稿参数
-     * @return 新视频 ID
-     */
-    @Override
-    public Result<VideoIdVO> create(VideoCreateDTO dto) {
-        // 1. 校验分区：必须存在、启用、且是叶子分区
-        CategoryEntity category = categoryMapper.selectById(dto.getCategoryId());
-        if (category == null || category.getStatus() == null || category.getStatus() != 1) {
-            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "分区不存在或已停用");
-        }
-        Long childCount = categoryMapper.selectCount(
-                new LambdaQueryWrapper<CategoryEntity>()
-                        .eq(CategoryEntity::getParentId, dto.getCategoryId()));
-        if (childCount > 0) {
-            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "只能选择子分区");
-        }
-
-        // 2. 校验 URL 属于当前 OSS 域名，防止提交任意外链
-        checkOssUrl(dto.getCoverUrl(), "封面");
-        checkOssUrl(dto.getVideoUrl(), "视频");
-
-        // 3. 组装实体，userId 从 token 取，计数初始化为 0
-        VideoEntity entity = new VideoEntity();
-        entity.setUserId(StpUtil.getLoginIdAsLong());
-        entity.setCategoryId(dto.getCategoryId());
-        entity.setTitle(dto.getTitle());
-        entity.setCoverUrl(dto.getCoverUrl());
-        entity.setVideoUrl(dto.getVideoUrl());
-        entity.setDescription(dto.getDescription() == null ? "" : dto.getDescription());
-        entity.setDuration(dto.getDuration());
-        entity.setPlayCount(0);
-        entity.setDanmakuCount(0);
-        entity.setCommentCount(0);
-        entity.setLikeCount(0);
-        entity.setCoinCount(0);
-        entity.setFavoriteCount(0);
-        // 新稿件直接发布，不做审核
-        entity.setStatus(1);
-
-        // 4. 插入，主键由 MyBatis-Plus 雪花算法生成
-        videoMapper.insert(entity);
-
-        log.info("投稿成功，videoId={}, userId={}", entity.getId(), entity.getUserId());
-
-        // 5. 返回新视频 ID
-        VideoIdVO vo = new VideoIdVO();
-        vo.setId(entity.getId());
-        return Result.ok(vo);
-    }
-
-    /**
-     * 校验 URL 必须以配置的 OSS 公共域名开头。
-     *
-     * @param url   待校验的 URL
-     * @param label 字段中文名，用于错误提示
-     */
-    private void checkOssUrl(String url, String label) {
-        String domain = ossProperties.getPublicDomain();
-        if (domain == null || domain.isBlank() || !url.startsWith(trimSlash(domain))) {
-            throw new BusinessException(ResultCode.PARAM_ERROR,
-                    label + "地址必须是本站 OSS 上传返回的地址");
-        }
-    }
-
-    /**
-     * 去掉字符串末尾的 /，避免域名末尾带斜杠时误判。
-     */
-    private String trimSlash(String value) {
-        String v = value.trim();
-        while (v.endsWith("/")) {
-            v = v.substring(0, v.length() - 1);
-        }
-        return v;
-    }
-
     /**
      * 视频详情，同时播放量 +1
      *
@@ -287,6 +270,31 @@ public class VideoServiceImpl implements VideoService {
     }
 
     /**
+     * 校验 URL 必须以配置的 OSS 公共域名开头。
+     *
+     * @param url   待校验的 URL
+     * @param label 字段中文名，用于错误提示
+     */
+    private void checkOssUrl(String url, String label) {
+        String domain = ossProperties.getPublicDomain();
+        if (domain == null || domain.isBlank() || !url.startsWith(trimSlash(domain))) {
+            throw new BusinessException(ResultCode.PARAM_ERROR,
+                    label + "地址必须是本站 OSS 上传返回的地址");
+        }
+    }
+
+    /**
+     * 去掉字符串末尾的 /，避免域名末尾带斜杠时误判。
+     */
+    private String trimSlash(String value) {
+        String v = value.trim();
+        while (v.endsWith("/")) {
+            v = v.substring(0, v.length() - 1);
+        }
+        return v;
+    }
+
+    /**
      * 实体转完整用户资料，作者不存在时返回 null。
      */
     private UserVO toUserVO(UserEntity user) {
@@ -304,6 +312,16 @@ public class VideoServiceImpl implements VideoService {
         return vo;
     }
 
+    /**
+     * 视频实体 + 作者实体转列表卡片 VO。
+     *
+     * <p>列表接口只返回卡片需要的字段，不返回 videoUrl、description 等详情字段；
+     * 作者由调用方批量查好后传入，作者不存在时 author 为 null，不影响卡片其他字段。</p>
+     *
+     * @param video  视频实体
+     * @param author 作者实体，可能为 null（用户被删除）
+     * @return 列表卡片
+     */
     private VideoCardVO toCard(VideoEntity video, UserEntity author) {
         VideoCardVO vo = new VideoCardVO();
         vo.setId(video.getId());
@@ -317,6 +335,15 @@ public class VideoServiceImpl implements VideoService {
         return vo;
     }
 
+    /**
+     * 用户实体转作者简要信息，只保留 id、昵称、头像。
+     *
+     * <p>用于列表卡片的 author 字段，避免把签名、性别、等级等完整资料带到列表里；
+     * 用户不存在时返回 null，前端按 null 展示默认头像。</p>
+     *
+     * @param user 用户实体，可能为 null
+     * @return 作者简要信息，入参为 null 时返回 null
+     */
     private UserBriefVO toUserBrief(UserEntity user) {
         if (user == null) {
             return null;
