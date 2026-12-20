@@ -4,18 +4,14 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>ZSJ</groupId>
-        <artifactId>mimic-bilibili</artifactId>
+        <artifactId>bilibili-business</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../pom.xml</relativePath> <!-- lookup parent from repository -->
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>bilibili-comment</artifactId>
-    <name>bilibili-comment</name>
-    <description>bilibili-comment</description>
-
-    <properties>
-        <java.version>17</java.version>
-    </properties>
+    <artifactId>bilibili-video</artifactId>
+    <name>bilibili-video</name>
+    <description>bilibili-video</description>
 
     <dependencies>
         <dependency>
@@ -24,11 +20,11 @@
         </dependency>
         <dependency>
             <groupId>ZSJ</groupId>
-            <artifactId>bilibili-user</artifactId>
+            <artifactId>bilibili-common</artifactId>
         </dependency>
         <dependency>
             <groupId>ZSJ</groupId>
-            <artifactId>bilibili-video</artifactId>
+            <artifactId>bilibili-user</artifactId>
         </dependency>
     </dependencies>
 

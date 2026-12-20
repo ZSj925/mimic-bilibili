@@ -25,11 +25,7 @@
     <modules>
         <module>bilibili-common</module>
         <module>bilibili-framework</module>
-        <module>bilibili-user</module>
-        <module>bilibili-video</module>
-        <module>bilibili-interaction</module>
-        <module>bilibili-danmaku</module>
-        <module>bilibili-comment</module>
+        <module>bilibili-business</module>
         <module>bilibili-web</module>
     </modules>
 
