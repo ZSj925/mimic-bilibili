@@ -1,0 +1,280 @@
+<script setup lang="ts">
+import { computed, ref, watch, defineAsyncComponent } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { onClickOutside, useWindowScroll } from '@vueuse/core'
+import { ChevronUp, CircleDollarSign, CloudUpload, House, LogOut, UserRound } from 'lucide-vue-next'
+import { ElDialog } from 'element-plus'
+import 'element-plus/es/components/dialog/style/css'
+import Avatar from './components/Avatar.vue'
+import { useAuth } from './auth'
+
+const AuthForm = defineAsyncComponent(() => import('./components/AuthForm.vue'))
+const auth = useAuth()
+const route = useRoute()
+const router = useRouter()
+const { y } = useWindowScroll()
+const home = computed(() => route.name === 'home')
+const account = ref<HTMLElement>()
+const menu = ref(false)
+onClickOutside(account, () => (menu.value = false))
+watch(
+  () => route.fullPath,
+  () => {
+    menu.value = false
+  },
+)
+async function logout() {
+  try {
+    await auth.logout()
+    menu.value = false
+    if (route.name === 'upload') await router.replace('/')
+  } catch {
+    /* 接口已显示原因 */
+  }
+}
+function toTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+</script>
+
+<template>
+  <header :class="{ overlay: home && y < 72 }">
+    <div class="nav">
+      <RouterLink class="logo" to="/" aria-label="哔哩哔哩首页">
+        <svg
+          viewBox="0 0 32 32"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.8"
+          stroke-linecap="round"
+        >
+          <path d="m10 3 5 5m7-5-5 5" />
+          <rect x="2" y="8" width="28" height="21" rx="6" />
+          <path d="m8 17 4-2m8 0 4 2m-11 5q3 3 6 0" /></svg
+        >bilibili
+      </RouterLink>
+      <RouterLink class="nav-home" to="/"><House :size="17" /> 首页</RouterLink>
+      <div class="space"></div>
+      <div v-if="auth.user" ref="account" class="account">
+        <button class="identity" :aria-expanded="menu" aria-label="用户菜单" @click="menu = !menu">
+          <Avatar :user="auth.user" /><span>{{ auth.user.nickname }}</span>
+        </button>
+        <div v-if="menu" class="menu">
+          <p><CircleDollarSign :size="18" /> 硬币 {{ auth.user.coin }}</p>
+          <RouterLink :to="'/space/' + auth.user.id"><UserRound :size="18" /> 个人空间</RouterLink>
+          <button @click="logout"><LogOut :size="18" /> 退出登录</button>
+        </div>
+      </div>
+      <button v-else-if="route.name !== 'login'" class="signin" @click="auth.requireLogin">登录</button>
+      <RouterLink class="upload" to="/creator/upload"><CloudUpload :size="19" />投稿</RouterLink>
+    </div>
+  </header>
+  <div v-if="!home" class="spacer"></div>
+  <RouterView v-slot="{ Component }">
+    <KeepAlive include="Home">
+      <component :is="Component" :key="route.path" />
+    </KeepAlive>
+  </RouterView>
+  <ElDialog
+    v-model="auth.dialog"
+    width="min(92vw, 730px)"
+    align-center
+    destroy-on-close
+    class="signin-dialog"
+    aria-label="账号登录"
+  >
+    <div class="auth-box">
+      <div class="art"></div>
+      <div class="form-wrap"><AuthForm @success="auth.dialog = false" /></div>
+    </div>
+  </ElDialog>
+  <button v-if="y > 600" class="totop" aria-label="回到顶部" @click="toTop"><ChevronUp /></button>
+</template>
+
+<style lang="scss">
+#app > header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  background: #fff;
+  box-shadow: 0 2px 7px #001f4112;
+  transition: background 0.2s;
+}
+.nav {
+  width: min(94%, 1840px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  height: var(--header);
+  gap: 26px;
+}
+.logo {
+  font-size: 27px;
+  letter-spacing: -1.7px;
+  font-weight: 950;
+  font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+  color: var(--blue);
+  transform: rotate(-3deg);
+}
+.logo svg {
+  width: 32px;
+  margin: -5px 6px 0 0;
+}
+.nav > .space {
+  flex: 1;
+}
+.nav-home,
+.identity,
+.upload,
+.menu > * {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nav-home:hover,
+.identity:hover {
+  color: var(--blue);
+}
+#app > header.overlay {
+  color: white;
+  background: linear-gradient(#003a6780, transparent);
+  box-shadow: none;
+}
+.overlay .logo {
+  color: white;
+}
+.overlay .nav-home:hover,
+.overlay .identity:hover {
+  color: white;
+  text-decoration: underline;
+}
+.signin {
+  background: var(--blue);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  color: white;
+  font-size: 13px;
+}
+.overlay .signin {
+  background: #fff;
+  color: #009ed7;
+}
+.upload {
+  border-radius: 8px;
+  background: var(--pink);
+  color: #fff;
+  padding: 7px 23px;
+}
+.upload:hover {
+  background: #ff8aae;
+}
+.account {
+  position: relative;
+}
+.identity > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 136px;
+}
+.menu {
+  background: #fff;
+  color: #18191c;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 165px;
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 6px 24px #16294624;
+}
+.menu > * {
+  width: 100%;
+  padding: 10px;
+  gap: 11px;
+  border-radius: 6px;
+}
+.menu p {
+  color: #ea9e38;
+}
+.menu a:hover,
+.menu button:hover {
+  background: #f4f6f8;
+}
+.spacer {
+  height: var(--header);
+}
+.signin-dialog.el-dialog {
+  padding: 0;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.signin-dialog .el-dialog__header {
+  padding: 0;
+}
+.signin-dialog .el-dialog__headerbtn {
+  z-index: 1;
+}
+.auth-box {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 390px;
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.art {
+  background: url('./assets/coast.webp') 75% center/cover;
+}
+.form-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 42px 24px;
+  min-width: 0;
+}
+.totop {
+  position: fixed;
+  right: 15px;
+  bottom: 40px;
+  background: white;
+  color: #61666d;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  width: 40px;
+  height: 40px;
+  z-index: 12;
+}
+@media (max-width: 700px) {
+  .nav {
+    gap: 12px;
+  }
+  .logo {
+    font-size: 22px;
+  }
+  .logo svg {
+    width: 26px;
+  }
+  .nav-home,
+  .identity > span:last-child,
+  .art {
+    display: none;
+  }
+  .upload {
+    padding: 6px 13px;
+  }
+  .auth-box {
+    display: block;
+    min-height: 0;
+  }
+  .form-wrap {
+    padding: 40px 22px;
+  }
+  .signin {
+    width: 33px;
+    height: 33px;
+  }
+}
+</style>

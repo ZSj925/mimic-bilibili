@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { useRouter, useRoute } from 'vue-router'
+import AuthForm from '../components/AuthForm.vue'
+const router = useRouter()
+const route = useRoute()
+function done() {
+  router.replace(route.query.next === 'upload' ? '/creator/upload' : '/')
+}
+</script>
+<template>
+  <main>
+    <div class="auth-box">
+      <div class="art"></div>
+      <div class="form-wrap"><AuthForm @success="done" /></div>
+    </div>
+  </main>
+</template>
+<style scoped>
+main {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - var(--header));
+  padding: 26px 0;
+  background: #eff8fe;
+}
+.auth-box {
+  width: min(92%, 760px);
+  box-shadow: 0 14px 55px #177ba11c;
+}
+</style>

@@ -1,0 +1,33 @@
+{
+  "name": "bilibili-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "artplayer": "^5.3.0",
+    "artplayer-plugin-danmuku": "^5.2.0",
+    "axios": "^1.12.2",
+    "dayjs": "^1.11.13",
+    "element-plus": "^2.11.3",
+    "lucide-vue-next": "^0.544.0",
+    "pinia": "^3.0.3",
+    "swiper": "^12.0.0",
+    "vue": "^3.5.21",
+    "vue-router": "^4.5.1",
+    "@vueuse/core": "^13.9.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@types/node": "^24.3.0",
+    "sass": "^1.92.1",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.5",
+    "vue-tsc": "^3.0.7"
+  }
+}
