@@ -37,4 +37,6 @@ logs/
 *.log
 out/
 .env
+.env.*
+!.env.development
 /bilibili-web/src/main/resources/application-dev.yaml

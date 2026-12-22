@@ -11,9 +11,9 @@ pnpm --dir bilibili-ui build
 
 构建产物位于 `bilibili-ui/dist/`。服务器只需提供该目录内的静态文件，无需安装 Node.js。
 
-## Windows 本地
+## Windows 本地（可选）
 
-本机验证用的独立 [Nginx Windows 发行包](https://nginx.org/en/download.html) 已解压在 `deploy/.local/nginx-1.30.9`，Git 会忽略这个目录。在新机器上请自行解压官方 Windows ZIP 并将下文的路径改为实际目录。请使用独立实例，避免与已有站点争用端口、站点文件或配置。
+Windows 启停脚本需要一个独立的 [Nginx Windows 发行包](https://nginx.org/en/download.html)。请自行下载官方 ZIP，解压到 `deploy/.local/nginx-<版本>/`（该目录已被 Git 忽略），或设置环境变量 `BILIBILI_NGINX_HOME` 指向 Nginx 目录。请使用独立实例，避免与已有站点争用端口、站点文件或配置。下文命令以 `deploy/.local/nginx-1.30.9` 为例，按实际解压目录调整即可。
 
 ### 启动后端
 
@@ -25,7 +25,7 @@ $jar = (Get-ChildItem .\bilibili-web\target\bilibili-web-*.jar | Select-Object -
 java -jar $jar --server.address=127.0.0.1 --server.port=8080
 ```
 
-本机的 Java 17 在默认临时目录启动 Tomcat 时出现 `Unable to establish loopback connection`。若复现此错误，可为该进程指定已存在的短临时路径。本机已验证的命令如下。
+部分 Windows JDK 17 在默认临时目录启动 Tomcat 时可能出现 `Unable to establish loopback connection`。若复现此错误，可为该进程指定一个已存在的短临时路径。已验证的命令如下。
 
 ```powershell
 java "-Djdk.net.unixdomain.tmpdir=D:/tmp" -jar $jar --server.address=127.0.0.1 --server.port=8080
@@ -63,7 +63,19 @@ sudo cp deploy/nginx/bilibili.conf /etc/nginx/conf.d/bilibili.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-后端使用独立生产配置和 `--spring.profiles.active=prod` 启动。请检查生产包中未包含本地开发配置和密钥。以上示例假设后端与 Nginx 同机。服务分机时需同时修改两个 proxy_pass 地址。
+后端使用独立生产配置和 `--spring.profiles.active=prod` 启动，并按 [application-prod.yaml](../bilibili-web/src/main/resources/application-prod.yaml) 的注释提供环境变量。以上示例假设后端与 Nginx 同机。服务分机时需同时修改两个 proxy_pass 地址。
+
+请在**干净检出**（不含本地 `application-dev.yaml`）中构建发布包。若在已配置本地开发环境的目录中构建，Maven 会把被忽略的 `application-dev.yaml` 一并打进 JAR，分发前必须确认包内没有该文件：
+
+```powershell
+# PowerShell 示例：输出应只有 application.yaml / application-prod.yaml / application-dev.example.yaml
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$jar = (Get-ChildItem .\bilibili-web\target\bilibili-web-*.jar | Select-Object -First 1).FullName
+$zip = [System.IO.Compression.ZipFile]::OpenRead($jar)
+try { $zip.Entries | Where-Object FullName -like 'BOOT-INF/classes/application*' | Select-Object -ExpandProperty FullName } finally { $zip.Dispose() }
+```
+
+仓库只包含源码与配置模板，**不要上传本机构建出的 JAR**（`target/` 已忽略）。还需要为生产环境配置 HTTPS、强密码和实际的 OSS 访问策略。
 
 ## 验收要点
 

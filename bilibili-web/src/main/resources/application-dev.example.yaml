@@ -1,0 +1,39 @@
+# =====================================================================
+#  本地开发配置示例
+#
+#  使用方法：复制本文件为同目录下的 application-dev.yaml，再按本机环境修改。
+#  application-dev.yaml 已加入 .gitignore，请勿把真实密码或 OSS 密钥提交到仓库。
+#
+#  PowerShell：Copy-Item application-dev.example.yaml application-dev.yaml
+# =====================================================================
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 建库脚本见仓库 sql/ 目录，默认库名为 bilibili
+    url: jdbc:mysql://127.0.0.1:3306/bilibili?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: your_mysql_username
+    password: your_mysql_password
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # 登录态使用 DB 1；本地 Redis 若未设置密码，将 password 留空即可
+      database: 1
+      password: your_redis_password
+      timeout: 3s
+
+mybatis-plus:
+  # 自定义联表/upsert SQL 位于各模块的 mapper/*.xml，必须加载
+  mapper-locations: "classpath*:/mapper/**/*.xml"
+
+aliyun:
+  oss:
+    # 仅投稿上传需要 OSS；留空时应用仍可启动，可正常浏览、登录和互动
+    endpoint: https://oss-cn-hangzhou.aliyuncs.com
+    access-key-id: your_access_key_id
+    access-key-secret: your_access_key_secret
+    bucket: your_bucket
+    # 公共读访问域名，末尾不要带 /
+    public-domain: https://your_bucket.oss-cn-hangzhou.aliyuncs.com
+    dir-prefix: bilibili

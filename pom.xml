@@ -15,9 +15,6 @@
     <name>mimic-bilibili</name>
     <description>mimic-bilibili</description>
 
-    <!--项目地址-->
-    <url>https://github.com/</url>
-
     <!--打包方式-->
     <packaging>pom</packaging>
 
