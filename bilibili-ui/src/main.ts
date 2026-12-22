@@ -46,6 +46,6 @@ router.beforeEach(async (to) => {
     if (to.meta.requiresAuth && !auth.user) return { name: 'login', query: { next: String(to.name) } }
     if (to.name === 'login' && auth.user) return '/'
   }
-  document.title = '哔哩哔哩 · 视频社区'
+  document.title = '黄瓜小站 · 视频社区'
 })
 app.use(router).mount('#app')

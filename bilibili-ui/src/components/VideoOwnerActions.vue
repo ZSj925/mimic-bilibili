@@ -106,10 +106,10 @@ function updated(detail: Detail) {
   gap: 4px;
   min-height: 26px;
   font-size: 13px;
-  color: #008abf;
+  color: var(--brand);
 }
 .edit-video:hover {
-  color: var(--blue);
+  color: var(--brand-hover);
 }
 .edit-video:disabled {
   opacity: 0.6;

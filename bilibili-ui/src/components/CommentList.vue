@@ -660,7 +660,7 @@ onBeforeUnmount(() => {
 
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid var(--blue, #00aeec);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 }
@@ -721,12 +721,12 @@ onBeforeUnmount(() => {
 }
 
 .sort-tab:hover {
-  color: var(--blue, #00aeec);
+  color: var(--brand);
 }
 
 .sort-tab.active {
   background: #fff;
-  color: var(--blue, #00aeec);
+  color: var(--brand);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
@@ -770,8 +770,8 @@ onBeforeUnmount(() => {
 }
 
 .composer-box:focus-within {
-  border-color: var(--blue, #00aeec);
-  box-shadow: 0 0 0 2px rgba(0, 174, 236, 0.1);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(39, 127, 58, 0.1);
 }
 
 .composer-input {
@@ -815,14 +815,14 @@ onBeforeUnmount(() => {
 }
 
 .char-count.limit {
-  color: var(--pink, #fb7299);
+  color: var(--danger);
 }
 
 .publish-btn {
   padding: 6px 18px;
   border: 0;
   border-radius: 6px;
-  background: var(--blue, #00aeec);
+  background: var(--brand);
   color: #fff;
   font-size: 13px;
   font-weight: 500;
@@ -833,11 +833,11 @@ onBeforeUnmount(() => {
 }
 
 .publish-btn:hover:not(:disabled) {
-  background: #009ee0;
+  background: var(--brand-hover);
 }
 
 .publish-btn:active:not(:disabled) {
-  background: #008fcc;
+  background: var(--brand-active);
 }
 
 .publish-btn:disabled {
@@ -872,7 +872,7 @@ onBeforeUnmount(() => {
   width: 20px;
   height: 20px;
   border: 2px solid #e3e5e7;
-  border-top-color: var(--blue, #00aeec);
+  border-top-color: var(--brand);
   border-radius: 50%;
   animation: comment-spin 0.8s linear infinite;
 }
@@ -883,10 +883,10 @@ onBeforeUnmount(() => {
   gap: 5px;
   margin-top: 4px;
   padding: 6px 16px;
-  border: 1px solid var(--blue, #00aeec);
+  border: 1px solid var(--brand);
   border-radius: 999px;
   background: #fff;
-  color: var(--blue, #00aeec);
+  color: var(--brand);
   font-size: 13px;
   line-height: 1.5;
   transition:
@@ -895,7 +895,7 @@ onBeforeUnmount(() => {
 }
 
 .retry-btn:hover {
-  background: var(--blue, #00aeec);
+  background: var(--brand);
   color: #fff;
 }
 
@@ -949,7 +949,7 @@ onBeforeUnmount(() => {
 }
 
 .author-name:hover {
-  color: var(--blue, #00aeec);
+  color: var(--brand);
 }
 
 .author-name.muted {
@@ -1003,11 +1003,11 @@ onBeforeUnmount(() => {
 }
 
 .action-btn:hover:not(:disabled) {
-  color: var(--blue, #00aeec);
+  color: var(--brand);
 }
 
 .action-btn.danger:hover:not(:disabled) {
-  color: #f56c6c;
+  color: var(--danger);
 }
 
 .action-btn:disabled {
@@ -1061,7 +1061,7 @@ onBeforeUnmount(() => {
 .reply-to-user {
   max-width: 100%;
   overflow: hidden;
-  color: var(--blue, #00aeec);
+  color: var(--brand);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1094,14 +1094,14 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--blue, #00aeec);
+  color: var(--brand);
   font-size: 12px;
   line-height: 1.5;
   transition: color 0.2s ease;
 }
 
 .expand-replies-btn:hover {
-  color: #009ee0;
+  color: var(--brand-hover);
 }
 
 .expand-replies-btn svg {
@@ -1130,8 +1130,8 @@ onBeforeUnmount(() => {
 }
 
 .reply-editor-box:focus-within {
-  border-color: var(--blue, #00aeec);
-  box-shadow: 0 0 0 2px rgba(0, 174, 236, 0.1);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(39, 127, 58, 0.1);
 }
 
 .reply-textarea {
@@ -1162,7 +1162,7 @@ onBeforeUnmount(() => {
 .reply-target {
   max-width: 100%;
   overflow: hidden;
-  color: var(--blue, #00aeec);
+  color: var(--brand);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1224,8 +1224,8 @@ onBeforeUnmount(() => {
 }
 
 .page-btn:hover:not(:disabled) {
-  border-color: var(--blue, #00aeec);
-  color: var(--blue, #00aeec);
+  border-color: var(--brand);
+  color: var(--brand);
 }
 
 .page-btn:disabled {
@@ -1292,7 +1292,7 @@ onBeforeUnmount(() => {
   }
 }
 .uploader {
-  background: var(--pink);
+  background: var(--brand);
   color: white;
   padding: 1px 4px;
   margin-left: 4px;

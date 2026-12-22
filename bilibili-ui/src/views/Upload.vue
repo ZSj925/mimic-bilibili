@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
       <main class="main">
         <header v-if="!original" class="page-head">
           <h1>投稿</h1>
-          <p>上传视频并完善信息，发布到哔哩哔哩</p>
+          <p>上传视频并完善信息，发布到黄瓜小站</p>
         </header>
         <form class="form-card" novalidate @submit.prevent="submit">
           <section v-if="!original" class="block">
@@ -630,8 +630,6 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .upload-page {
-  --blue: #00aeec;
-  --pink: #fb7299;
   --muted: #9499a0;
   min-height: 100%;
   padding: 20px 20px 48px;
@@ -680,7 +678,7 @@ onBeforeUnmount(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--pink);
+  background: var(--accent);
 }
 .side nav {
   display: flex;
@@ -702,13 +700,13 @@ onBeforeUnmount(() => {
 }
 .nav-item:hover,
 .nav-item.active {
-  color: var(--blue);
+  color: var(--brand-hover);
 }
 .nav-item:hover {
   background: #f4f5f6;
 }
 .nav-item.active {
-  background: #e8f7fd;
+  background: var(--brand-soft);
   font-weight: 600;
 }
 .nav-item.disabled {
@@ -774,8 +772,8 @@ onBeforeUnmount(() => {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #e8f7fd;
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
   font-size: 12px;
   font-style: normal;
   font-weight: 600;
@@ -797,11 +795,11 @@ onBeforeUnmount(() => {
 }
 .dropzone:hover,
 .dropzone.is-drag {
-  border-color: var(--blue);
+  border-color: var(--brand);
 }
 .dropzone.is-drag {
-  background: #f0faff;
-  box-shadow: inset 0 0 0 1px rgba(0, 174, 236, 0.2);
+  background: var(--brand-tint);
+  box-shadow: inset 0 0 0 1px rgba(39, 127, 58, 0.2);
 }
 .dropzone.is-disabled {
   opacity: 0.72;
@@ -822,7 +820,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .picker:hover:not(:disabled) .pick-icon {
-  background: #d8f3fc;
+  background: var(--brand-border);
   transform: translateY(-2px);
 }
 .picker strong {
@@ -837,8 +835,8 @@ onBeforeUnmount(() => {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #e8f7fd;
-  color: var(--blue);
+  background: var(--brand-soft);
+  color: var(--brand);
   transition:
     background 0.18s,
     transform 0.18s;
@@ -920,11 +918,11 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 .btn.soft {
-  color: var(--blue);
-  background: #e8f7fd;
+  color: var(--brand-hover);
+  background: var(--brand-soft);
 }
 .btn.soft:hover:not(:disabled) {
-  background: #d8f3fc;
+  background: var(--brand-border);
 }
 .btn.ghost {
   color: #61666d;
@@ -932,24 +930,24 @@ onBeforeUnmount(() => {
   border-color: #dcdfe3;
 }
 .btn.ghost:hover:not(:disabled) {
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--brand);
+  border-color: var(--brand);
 }
 .btn.primary {
   height: 36px;
   min-width: 124px;
   padding: 0 24px;
   color: #fff;
-  background: var(--blue);
+  background: var(--brand);
 }
 .btn.primary:hover:not(:disabled) {
-  background: #009fe3;
+  background: var(--brand-hover);
 }
 .link-btn {
   padding: 0 2px;
   border: 0;
   background: none;
-  color: var(--blue);
+  color: var(--brand);
   font-size: 12px;
   cursor: pointer;
 }
@@ -1022,7 +1020,7 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 .field em {
-  color: var(--pink);
+  color: var(--accent);
   font-style: normal;
 }
 .field small {
@@ -1063,8 +1061,8 @@ onBeforeUnmount(() => {
 }
 .text-input:focus,
 .textarea:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(0, 174, 236, 0.12);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(39, 127, 58, 0.12);
 }
 .text-input:disabled,
 .textarea:disabled {
@@ -1127,11 +1125,12 @@ onBeforeUnmount(() => {
 }
 .cat-leaf:hover:not(:disabled),
 .cat-leaf.active {
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--brand);
+  border-color: var(--brand);
 }
 .cat-leaf.active {
-  background: #e8f7fd;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
   font-weight: 500;
 }
 .status-box {
@@ -1163,7 +1162,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 .status-right strong {
-  color: var(--blue);
+  color: var(--brand);
   font-variant-numeric: tabular-nums;
 }
 .progress-track {
@@ -1177,7 +1176,7 @@ onBeforeUnmount(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--blue), var(--pink));
+  background: linear-gradient(90deg, var(--brand), var(--accent));
   transition: width 0.22s ease;
 }
 .actions {

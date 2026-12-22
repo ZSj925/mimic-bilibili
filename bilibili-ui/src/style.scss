@@ -1,9 +1,35 @@
 :root {
-  --blue: #00aeec;
-  --pink: #fb7299;
+  /* 主题色：青瓜绿 */
+  --brand: #277f3a;
+  --brand-hover: #1f6b31;
+  --brand-active: #185629;
+  --brand-bright: #7ac74f;
+  --brand-soft: #eaf5e4;
+  --brand-tint: #f5faf1;
+  --brand-border: #b9ddb0;
+
+  /* 强调色：陶土番茄红 */
+  --accent: #c24f36;
+  --accent-hover: #a8402d;
+  --accent-bright: #e8613c;
+  --accent-soft: #fbeee8;
+  --accent-border: #efc6b8;
+
+  /* 功能色：投币金 + 错误红 */
+  --gold: #f7a557;
+  --gold-text: #9a5a08;
+  --gold-soft: #fff4e8;
+  --danger: #d63448;
+
   --muted: #9499a0;
   --border: #e3e5e7;
-  --el-color-primary: var(--blue);
+  --el-color-primary: var(--brand);
+  --el-color-primary-light-3: #68a575;
+  --el-color-primary-light-5: #93bf9c;
+  --el-color-primary-light-7: #bed9c4;
+  --el-color-primary-light-8: #d4e5d8;
+  --el-color-primary-light-9: #e9f2eb;
+  --el-color-primary-dark-2: #1f662e;
   --header: 64px;
   font:
     14px/1.55 -apple-system,
@@ -57,7 +83,7 @@ svg {
   vertical-align: middle;
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
 .wrap {
@@ -79,11 +105,14 @@ svg {
   gap: 6px;
   border-radius: 7px;
   padding: 9px 22px;
-  background: var(--blue);
+  background: var(--brand);
   color: white;
 }
 .primary:hover {
-  background: #39bff2;
+  background: var(--brand-hover);
+}
+.primary:active {
+  background: var(--brand-active);
 }
 .state {
   display: flex;

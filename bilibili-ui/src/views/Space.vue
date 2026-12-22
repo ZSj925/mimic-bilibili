@@ -213,11 +213,11 @@ watch(
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
-  background: var(--blue);
+  background: var(--brand);
   color: #fff;
   transition: background 0.2s;
   &:hover {
-    background: #009fd9;
+    background: var(--brand-hover);
   }
 }
 .grid {
@@ -293,7 +293,7 @@ h1 {
 .level {
   padding: 1px 6px;
   border-radius: 4px;
-  background: var(--pink);
+  background: var(--accent);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
@@ -354,11 +354,11 @@ h1 {
     color 0.2s,
     background 0.2s;
   &:hover {
-    color: var(--blue);
+    color: var(--brand);
   }
   &.active {
-    background: #e5f6fd;
-    color: var(--blue);
+    background: var(--brand-soft);
+    color: var(--brand-hover);
     font-weight: 600;
   }
 }
@@ -395,8 +395,8 @@ h1 {
       color 0.2s,
       border-color 0.2s;
     &:hover:not(:disabled) {
-      border-color: var(--blue);
-      color: var(--blue);
+      border-color: var(--brand);
+      color: var(--brand);
     }
     &:disabled {
       cursor: not-allowed;

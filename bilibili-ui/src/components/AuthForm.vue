@@ -380,8 +380,9 @@ async function handleSubmit(): Promise<void> {
   --auth-text-secondary: #61666d;
   --auth-border: #e3e5e7;
   --auth-border-hover: #c9ccd0;
-  --auth-blue: var(--blue, #00aeec);
-  --auth-pink: var(--pink, #fb7299);
+  --auth-brand: var(--brand, #277f3a);
+  --auth-accent: var(--accent, #c24f36);
+  --auth-danger: var(--danger, #d63448);
   --auth-muted: var(--muted, #9499a0);
 
   box-sizing: border-box;
@@ -436,7 +437,7 @@ async function handleSubmit(): Promise<void> {
     width: 24px;
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background: linear-gradient(90deg, var(--auth-blue), var(--auth-pink));
+    background: linear-gradient(90deg, var(--auth-brand), var(--auth-accent));
     transform: translateX(-50%) scaleX(0);
     transform-origin: center;
     transition: transform 0.2s ease;
@@ -447,7 +448,7 @@ async function handleSubmit(): Promise<void> {
   }
 
   &.is-active {
-    color: var(--auth-blue);
+    color: var(--auth-brand);
     font-weight: 600;
 
     &::after {
@@ -456,7 +457,7 @@ async function handleSubmit(): Promise<void> {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--auth-blue);
+    outline: 2px solid var(--auth-brand);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -468,7 +469,7 @@ async function handleSubmit(): Promise<void> {
 }
 
 .auth-form.is-register .auth-tab.is-active {
-  color: var(--auth-pink);
+  color: var(--auth-accent);
 }
 
 .tab-divider {
@@ -513,19 +514,19 @@ async function handleSubmit(): Promise<void> {
   }
 
   &:focus-within {
-    border-color: var(--auth-blue);
-    box-shadow: 0 0 0 3px rgba(0, 174, 236, 0.1);
+    border-color: var(--auth-brand);
+    box-shadow: 0 0 0 3px rgba(39, 127, 58, 0.12);
   }
 
   &.has-error {
-    border-color: var(--auth-pink);
+    border-color: var(--auth-danger);
 
     &:focus-within {
-      box-shadow: 0 0 0 3px rgba(251, 114, 153, 0.14);
+      box-shadow: 0 0 0 3px rgba(214, 52, 72, 0.14);
     }
 
     .input-icon {
-      color: var(--auth-pink);
+      color: var(--auth-danger);
     }
   }
 }
@@ -538,7 +539,7 @@ async function handleSubmit(): Promise<void> {
 }
 
 .input-shell:focus-within .input-icon {
-  color: var(--auth-blue);
+  color: var(--auth-brand);
 }
 
 .auth-input {
@@ -553,7 +554,7 @@ async function handleSubmit(): Promise<void> {
   font: inherit;
   font-size: 14px;
   line-height: 1.4;
-  caret-color: var(--auth-blue);
+  caret-color: var(--auth-brand);
 
   &::placeholder {
     color: var(--auth-muted);
@@ -587,13 +588,13 @@ async function handleSubmit(): Promise<void> {
     background-color 0.2s ease;
 
   &:hover:not(:disabled) {
-    color: var(--auth-blue);
-    background: rgba(0, 174, 236, 0.06);
+    color: var(--auth-brand);
+    background: rgba(39, 127, 58, 0.07);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px rgba(0, 174, 236, 0.65);
+    box-shadow: inset 0 0 0 2px rgba(39, 127, 58, 0.65);
   }
 
   &:disabled {
@@ -604,7 +605,7 @@ async function handleSubmit(): Promise<void> {
 
 .field-error {
   margin: 5px 2px 0;
-  color: var(--auth-pink);
+  color: var(--auth-danger);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
@@ -646,9 +647,9 @@ async function handleSubmit(): Promise<void> {
   }
 
   &.is-active {
-    border-color: var(--auth-blue);
-    background: rgba(0, 174, 236, 0.07);
-    color: var(--auth-blue);
+    border-color: var(--auth-brand);
+    background: var(--brand-soft);
+    color: var(--brand-hover);
     font-weight: 600;
   }
 }
@@ -673,7 +674,7 @@ async function handleSubmit(): Promise<void> {
 }
 
 .gender-input:focus-visible + .gender-text {
-  box-shadow: inset 0 0 0 2px var(--auth-blue);
+  box-shadow: inset 0 0 0 2px var(--auth-brand);
 }
 
 .submit-btn {
@@ -687,14 +688,14 @@ async function handleSubmit(): Promise<void> {
   padding: 0 16px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(120deg, #00a1d6 0%, var(--auth-blue) 55%, #36c3ef 100%);
+  background: linear-gradient(120deg, var(--brand-hover) 0%, var(--auth-brand) 100%);
   color: #fff;
   font: inherit;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 1px;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(0, 174, 236, 0.18);
+  box-shadow: 0 6px 14px rgba(39, 127, 58, 0.2);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -703,7 +704,7 @@ async function handleSubmit(): Promise<void> {
   &:hover:not(:disabled) {
     filter: brightness(1.03);
     transform: translateY(-1px);
-    box-shadow: 0 9px 18px rgba(0, 174, 236, 0.24);
+    box-shadow: 0 9px 18px rgba(39, 127, 58, 0.28);
   }
 
   &:active:not(:disabled) {
@@ -712,7 +713,7 @@ async function handleSubmit(): Promise<void> {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--auth-blue);
+    outline: 2px solid var(--auth-brand);
     outline-offset: 2px;
   }
 
@@ -722,15 +723,6 @@ async function handleSubmit(): Promise<void> {
     box-shadow: none;
     transform: none;
     filter: none;
-  }
-}
-
-.auth-form.is-register .submit-btn {
-  background: linear-gradient(120deg, #00a1d6 0%, var(--auth-blue) 42%, var(--auth-pink) 100%);
-  box-shadow: 0 6px 14px rgba(251, 114, 153, 0.18);
-
-  &:hover:not(:disabled) {
-    box-shadow: 0 9px 18px rgba(251, 114, 153, 0.24);
   }
 }
 

@@ -1,4 +1,4 @@
-# 哔哩哔哩视频社区
+# 黄瓜小站视频社区
 
 前端使用 Vue 3、TypeScript、Vite、Pinia 和 Vue Router。播放器使用 ArtPlayer 和弹幕插件。运行环境已用 Node.js 24 和 pnpm 11 验证。
 

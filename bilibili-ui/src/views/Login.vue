@@ -22,10 +22,10 @@ main {
   place-items: center;
   min-height: calc(100dvh - var(--header));
   padding: 26px 0;
-  background: #eff8fe;
+  background: var(--brand-tint);
 }
 .auth-box {
   width: min(92%, 760px);
-  box-shadow: 0 14px 55px #177ba11c;
+  box-shadow: 0 14px 55px rgba(39, 127, 58, 0.11);
 }
 </style>

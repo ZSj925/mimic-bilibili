@@ -12,7 +12,7 @@ watch(
   <span class="portrait" :style="{ width: size + 'px', height: size + 'px', fontSize: size * 0.42 + 'px' }">
     <img v-if="user?.avatar && !failed" :src="user.avatar" alt="" @error="failed = true" />
     <template v-else-if="user?.nickname">{{ Array.from(user.nickname)[0] }}</template>
-    <img v-else class="tv" src="/tv.svg" alt="" />
+    <img v-else class="mascot" src="/cucumber.png" alt="" />
   </span>
 </template>
 <style scoped>
@@ -23,8 +23,8 @@ watch(
   overflow: hidden;
   flex: none;
   border-radius: 50%;
-  background: #dff4fc;
-  color: #008cbf;
+  background: var(--brand-soft);
+  color: var(--brand);
   font-weight: 600;
 }
 img {
@@ -32,7 +32,7 @@ img {
   height: 100%;
   object-fit: cover;
 }
-.tv {
+.mascot {
   width: 64%;
   height: 64%;
 }

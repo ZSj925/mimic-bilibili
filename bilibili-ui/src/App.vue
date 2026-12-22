@@ -60,19 +60,9 @@ function toTop() {
 <template>
   <header :class="{ overlay: home && y < 72 }">
     <div class="nav">
-      <RouterLink class="logo" to="/" aria-label="哔哩哔哩首页">
-        <svg
-          viewBox="0 0 32 32"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.8"
-          stroke-linecap="round"
-        >
-          <path d="m10 3 5 5m7-5-5 5" />
-          <rect x="2" y="8" width="28" height="21" rx="6" />
-          <path d="m8 17 4-2m8 0 4 2m-11 5q3 3 6 0" /></svg
-        ><span>bilibili</span>
+      <RouterLink class="logo" to="/" aria-label="黄瓜小站首页">
+        <img class="logo-mark" src="/cucumber.png" alt="" />
+        <span>黄瓜小站</span>
       </RouterLink>
       <RouterLink class="nav-home" to="/"><House :size="17" /> 首页</RouterLink>
       <form class="video-search" role="search" :aria-label="searchLabel" @submit.prevent="search(draft)">
@@ -134,7 +124,7 @@ function toTop() {
   inset: 0 0 auto;
   z-index: 50;
   background: #fff;
-  box-shadow: 0 2px 7px #001f4112;
+  box-shadow: 0 2px 7px rgba(20, 41, 27, 0.07);
   transition: background 0.2s;
 }
 .nav {
@@ -146,16 +136,21 @@ function toTop() {
   gap: 26px;
 }
 .logo {
-  font-size: 27px;
-  letter-spacing: -1.7px;
-  font-weight: 950;
-  font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
-  color: var(--blue);
-  transform: rotate(-3deg);
+  display: inline-flex;
+  align-items: center;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+  font-weight: 900;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Arial Rounded MT Bold', Arial, sans-serif;
+  color: var(--brand);
+  transform: rotate(-2deg);
+  white-space: nowrap;
 }
-.logo svg {
-  width: 32px;
-  margin: -5px 6px 0 0;
+.logo img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  margin: 0 6px 0 0;
 }
 .video-search {
   display: flex;
@@ -171,8 +166,8 @@ function toTop() {
   background: #f6f7f8;
   &:focus-within {
     background: white;
-    border-color: var(--blue);
-    box-shadow: 0 0 0 2px #00aeec26;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px rgba(39, 127, 58, 0.15);
   }
   input {
     flex: 1;
@@ -192,8 +187,8 @@ function toTop() {
     border-radius: 6px;
     color: #61666d;
     &:hover {
-      color: #009ed7;
-      background: #dff4fc;
+      color: var(--brand);
+      background: var(--brand-soft);
     }
   }
 }
@@ -213,11 +208,11 @@ function toTop() {
 }
 .nav-home:hover,
 .identity:hover {
-  color: var(--blue);
+  color: var(--brand);
 }
 #app > header.overlay {
   color: white;
-  background: linear-gradient(#003a6780, transparent);
+  background: linear-gradient(#14291b80, transparent);
   box-shadow: none;
 }
 .overlay .logo {
@@ -229,7 +224,7 @@ function toTop() {
   text-decoration: underline;
 }
 .signin {
-  background: var(--blue);
+  background: var(--brand);
   border-radius: 50%;
   width: 38px;
   height: 38px;
@@ -238,16 +233,16 @@ function toTop() {
 }
 .overlay .signin {
   background: #fff;
-  color: #009ed7;
+  color: var(--brand);
 }
 .upload {
   border-radius: 8px;
-  background: var(--pink);
+  background: var(--accent);
   color: #fff;
   padding: 7px 23px;
 }
 .upload:hover {
-  background: #ff8aae;
+  background: var(--accent-hover);
 }
 .account {
   position: relative;
@@ -267,7 +262,7 @@ function toTop() {
   width: 165px;
   border-radius: 10px;
   padding: 8px;
-  box-shadow: 0 6px 24px #16294624;
+  box-shadow: 0 6px 24px rgba(20, 41, 27, 0.14);
 }
 .menu > * {
   width: 100%;
@@ -276,7 +271,7 @@ function toTop() {
   border-radius: 6px;
 }
 .menu p {
-  color: #ea9e38;
+  color: var(--gold-text);
 }
 .menu a:hover,
 .menu button:hover {
@@ -336,10 +331,12 @@ function toTop() {
     gap: 12px;
   }
   .logo {
-    font-size: 22px;
+    font-size: 20px;
   }
-  .logo svg {
-    width: 26px;
+  .logo img {
+    width: 30px;
+    height: 30px;
+    margin-right: 4px;
   }
   .nav-home,
   .art {
@@ -368,7 +365,7 @@ function toTop() {
   .upload span {
     display: none;
   }
-  .logo svg {
+  .logo img {
     margin: 0;
   }
   .upload {

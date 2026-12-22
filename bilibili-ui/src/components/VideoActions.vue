@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
 
       <button
         type="button"
-        class="action-btn"
+        class="action-btn action-coin"
         :class="{
           'is-active': coinActive,
           'is-busy': coinPending || (loggedIn && interactionLoading),
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
 
       <button
         type="button"
-        class="action-btn"
+        class="action-btn action-favorite"
         :class="{
           'is-active': favorited,
           'is-busy': favoritePending || (loggedIn && interactionLoading),
@@ -535,8 +535,8 @@ onBeforeUnmount(() => {
   user-select: none;
 
   &:hover:not(:disabled) {
-    color: var(--blue, #00aeec);
-    background: rgba(0, 174, 236, 0.06);
+    color: var(--brand);
+    background: rgba(39, 127, 58, 0.06);
   }
 
   &:active:not(:disabled) {
@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--blue, #00aeec);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -553,12 +553,30 @@ onBeforeUnmount(() => {
   }
 
   &.is-active {
-    color: var(--blue, #00aeec);
+    color: var(--brand);
   }
 
   &.is-active .action-icon :deep(svg) {
     fill: currentColor;
     fill-opacity: 0.18;
+  }
+
+  &.action-coin:hover:not(:disabled) {
+    color: var(--gold-text);
+    background: var(--gold-soft);
+  }
+
+  &.action-coin.is-active {
+    color: var(--gold-text);
+  }
+
+  &.action-favorite:hover:not(:disabled) {
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+  }
+
+  &.action-favorite.is-active {
+    color: var(--accent);
   }
 
   &.is-busy:disabled {
@@ -586,7 +604,15 @@ onBeforeUnmount(() => {
 }
 
 .action-btn:hover:not(:disabled) .action-icon {
-  background: rgba(0, 174, 236, 0.08);
+  background: rgba(39, 127, 58, 0.08);
+}
+
+.action-btn.action-coin:hover:not(:disabled) .action-icon {
+  background: var(--gold-soft);
+}
+
+.action-btn.action-favorite:hover:not(:disabled) .action-icon {
+  background: var(--accent-soft);
 }
 
 .action-text {
@@ -657,7 +683,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--blue, #00aeec);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -678,8 +704,8 @@ onBeforeUnmount(() => {
   height: 56px;
   margin-bottom: 10px;
   border-radius: 50%;
-  background: rgba(0, 174, 236, 0.1);
-  color: var(--blue, #00aeec);
+  background: var(--gold-soft);
+  color: var(--gold-text);
 }
 
 .dialog-title {
@@ -720,19 +746,19 @@ onBeforeUnmount(() => {
     color 0.2s ease;
 
   &:hover:not(:disabled) {
-    border-color: rgba(0, 174, 236, 0.55);
-    color: var(--blue, #00aeec);
+    border-color: rgba(39, 127, 58, 0.55);
+    color: var(--brand);
   }
 
   &.selected {
-    border-color: var(--blue, #00aeec);
-    background: rgba(0, 174, 236, 0.07);
-    color: var(--blue, #00aeec);
-    box-shadow: inset 0 0 0 1px rgba(0, 174, 236, 0.18);
+    border-color: var(--brand);
+    background: rgba(39, 127, 58, 0.07);
+    color: var(--brand);
+    box-shadow: inset 0 0 0 1px rgba(39, 127, 58, 0.18);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--blue, #00aeec);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -749,7 +775,7 @@ onBeforeUnmount(() => {
 }
 
 .coin-option.selected .coin-option-title {
-  color: var(--blue, #00aeec);
+  color: var(--brand);
 }
 
 .coin-option-sub {
@@ -773,7 +799,7 @@ onBeforeUnmount(() => {
 }
 
 .coin-balance-hint {
-  color: var(--pink, #fb7299);
+  color: var(--danger);
   text-align: right;
 }
 
@@ -801,7 +827,7 @@ onBeforeUnmount(() => {
     opacity 0.2s ease;
 
   &:focus-visible {
-    outline: 2px solid var(--blue, #00aeec);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -822,15 +848,15 @@ onBeforeUnmount(() => {
 }
 
 .dialog-btn.confirm {
-  background: var(--blue, #00aeec);
+  background: var(--brand);
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #009ee0;
+    background: var(--brand-hover);
   }
 
   &:active:not(:disabled) {
-    background: #008fcc;
+    background: var(--brand-active);
   }
 }
 

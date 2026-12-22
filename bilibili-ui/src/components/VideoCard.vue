@@ -75,7 +75,7 @@ article,
   position: absolute;
   inset: auto auto 0 0;
   height: 3px;
-  background: var(--pink);
+  background: var(--brand);
 }
 .stats {
   position: absolute;
@@ -86,7 +86,7 @@ article,
   font-size: 13px;
   color: #fff;
   padding: 28px 10px 6px;
-  background: linear-gradient(transparent, #000a);
+  background: linear-gradient(transparent, var(--accent));
   text-shadow: 0 1px 2px #0003;
 }
 .stats svg {
@@ -109,7 +109,7 @@ time {
   font-weight: 500;
 }
 .text a:hover {
-  color: var(--blue);
+  color: var(--brand);
 }
 .byline,
 .views {

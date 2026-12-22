@@ -134,7 +134,7 @@ function init(data: Detail) {
     container: container.value,
     url: data.videoUrl,
     poster: data.coverUrl,
-    theme: '#00aeec',
+    theme: '#277f3a',
     lang: 'zh-cn',
     hotkey: true,
     pip: true,
@@ -193,7 +193,7 @@ function applyUpdate({ title, description, coverUrl, categoryId, categoryName }:
   if (player && coverUrl !== video.value.coverUrl) player.poster = coverUrl
   // 原地修改元数据，避免触发播放器重新初始化或覆盖本地互动计数。
   Object.assign(video.value, { title, description, coverUrl, categoryId, categoryName })
-  document.title = title + ' - 哔哩哔哩'
+  document.title = title + ' - 黄瓜小站'
   if (changedCategory) void loadRelated(categoryId)
 }
 
@@ -204,7 +204,7 @@ async function load() {
     const data = await api.detail(id)
     if (disposed) return
     video.value = data
-    document.title = data.title + ' - 哔哩哔哩'
+    document.title = data.title + ' - 黄瓜小站'
     void loadRelated(data.categoryId)
   } catch (error) {
     failed.value = error instanceof ApiError ? error.message : '视频加载失败'
@@ -320,15 +320,15 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .author strong {
-  color: #ef658c;
+  color: var(--accent);
   font-size: 16px;
   overflow-wrap: anywhere;
 }
 .author small {
   margin-left: 8px;
   padding: 0 4px;
-  background: #f7a557;
-  color: white;
+  background: var(--gold);
+  color: #3d2a0c;
   border-radius: 3px;
   font-weight: bold;
 }
@@ -370,7 +370,7 @@ h1 {
   vertical-align: -4px;
 }
 .player-box {
-  box-shadow: 0 1px 10px #1026391c;
+  box-shadow: 0 1px 10px rgba(20, 41, 27, 0.11);
   border-radius: 7px;
 }
 .sync-failed {
@@ -378,7 +378,7 @@ h1 {
   color: #61666d;
   font-size: 13px;
   button {
-    color: #008abf;
+    color: var(--brand);
     margin-left: 6px;
   }
 }
@@ -461,7 +461,7 @@ h1 {
 }
 .line button:hover,
 .retry {
-  color: var(--blue);
+  color: var(--brand);
 }
 .danmaku p,
 .retry {
@@ -516,6 +516,44 @@ h2 {
   }
   h1 {
     font-size: 18px;
+  }
+}
+</style>
+
+<style lang="scss">
+/* 弹幕插件默认把发送按钮、滑杆和图标写成 B 站蓝，这里统一成站点主题色。 */
+.watch .bar .artplayer-plugin-danmuku {
+  .apd-send {
+    background-color: var(--brand);
+    color: #fff;
+
+    &:hover:not(.apd-lock) {
+      background-color: var(--brand-hover);
+    }
+  }
+
+  .apd-slider-progress,
+  .apd-slider-dot {
+    background-color: var(--brand);
+  }
+
+  .apd-mode:hover,
+  .apd-other:hover {
+    color: var(--brand);
+  }
+
+  path[fill='#00AEEC' i] {
+    fill: var(--brand);
+  }
+}
+
+.watch .bar[data-danmuku-mode='0'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='0'],
+.watch .bar[data-danmuku-mode='1'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='1'],
+.watch .bar[data-danmuku-mode='2'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='2'] {
+  color: var(--brand);
+
+  path {
+    fill: var(--brand);
   }
 }
 </style>

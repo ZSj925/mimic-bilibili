@@ -172,8 +172,8 @@ nav {
     }
   }
   .router-link-active {
-    color: #009ed7;
-    border-color: var(--blue);
+    color: var(--brand);
+    border-color: var(--brand);
   }
 }
 .summary, .actions {
@@ -192,7 +192,7 @@ nav {
 .actions {
   margin-top: auto;
   padding-top: 4px;
-  color: #008abf;
+  color: var(--brand);
 }
 button {
   gap: 4px;
@@ -202,7 +202,7 @@ button {
     width: 15px;
   }
   &:hover:not(:disabled) {
-    color: #d63448;
+    color: var(--danger);
   }
   &:disabled {
     opacity: 0.5;
@@ -217,7 +217,7 @@ button {
     padding: 6px 14px;
     border-radius: 7px;
     &:hover:not(:disabled) {
-      color: var(--blue);
+      color: var(--brand);
     }
   }
 }

@@ -254,7 +254,7 @@ useIntersectionObserver(
 <style scoped lang="scss">
 .panorama {
   height: clamp(176px, 14vw, 330px);
-  background: #5fc7ee url('../assets/coast.webp') center 43% / cover;
+  background: var(--brand-soft) url('../assets/coast.webp') center 43% / cover;
 }
 .filters,
 .channels,
@@ -286,19 +286,19 @@ useIntersectionObserver(
   place-items: center;
   width: 40px;
   aspect-ratio: 1;
-  background: #55beed;
+  background: var(--brand);
   border-radius: 50%;
   color: white;
 }
 .sorting .hot i {
-  background: #ff766b;
+  background: var(--accent);
 }
 .sorting [aria-pressed='true'] {
   font-weight: 600;
-  color: #00a1d6;
+  color: var(--brand);
 }
 .sorting .hot[aria-pressed='true'] {
-  color: #ff665a;
+  color: var(--accent);
 }
 .sorting button:hover i {
   filter: brightness(1.08);
@@ -317,10 +317,10 @@ useIntersectionObserver(
 }
 .group svg {
   width: 19px;
-  color: var(--blue);
+  color: var(--brand);
 }
 .group:last-child svg {
-  color: #f69d43;
+  color: var(--accent-bright);
 }
 .filters button,
 .group {
@@ -339,8 +339,8 @@ useIntersectionObserver(
   background: #e9eaec;
 }
 .channel[aria-pressed='true'] {
-  background: #e1f6ff;
-  color: #009ed7;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
 }
 .refresh {
   margin-left: auto;
@@ -373,7 +373,7 @@ useIntersectionObserver(
     font-size: 17px;
   }
   a {
-    color: #008abf;
+    color: var(--brand);
   }
 }
 .showcase {
@@ -383,7 +383,7 @@ useIntersectionObserver(
   position: relative;
   overflow: hidden;
   border-radius: 10px;
-  background: #465d78;
+  background: #3a5645;
   min-height: 240px;
 }
 .swiper {
@@ -408,14 +408,14 @@ useIntersectionObserver(
 .caption {
   position: absolute;
   inset: auto 0 0;
-  background: linear-gradient(transparent, #0b172ccf 70%, #0b172ce8);
+  background: linear-gradient(transparent, #0f2318cf 70%, #0f2318e8);
   padding: 92px 22px 53px;
 }
 .caption span {
   display: inline-flex;
   gap: 3px;
   padding: 2px 7px;
-  background: #ff6b63;
+  background: var(--accent);
   color: white;
   border-radius: 5px;
   font-size: 12px;

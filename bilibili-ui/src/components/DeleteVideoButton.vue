@@ -68,7 +68,7 @@ async function remove() {
 }
 .delete-video:hover,
 .delete-video:focus-visible {
-  color: #d63448;
+  color: var(--danger);
 }
 .delete-video:disabled {
   opacity: 0.5;
