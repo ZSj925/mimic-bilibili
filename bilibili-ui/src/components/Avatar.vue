@@ -24,7 +24,7 @@ watch(
   flex: none;
   border-radius: 50%;
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-hover);
   font-weight: 600;
 }
 img {

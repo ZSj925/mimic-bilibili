@@ -86,7 +86,7 @@ article,
   font-size: 13px;
   color: #fff;
   padding: 28px 10px 6px;
-  background: linear-gradient(transparent, var(--accent));
+  background: linear-gradient(transparent, #000a);
   text-shadow: 0 1px 2px #0003;
 }
 .stats svg {

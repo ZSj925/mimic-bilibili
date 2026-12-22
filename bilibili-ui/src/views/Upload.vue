@@ -923,6 +923,7 @@ onBeforeUnmount(() => {
 }
 .btn.soft:hover:not(:disabled) {
   background: var(--brand-border);
+  color: var(--brand-active);
 }
 .btn.ghost {
   color: #61666d;

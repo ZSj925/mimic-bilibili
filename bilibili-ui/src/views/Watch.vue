@@ -459,8 +459,7 @@ h1 {
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.line button:hover,
-.retry {
+.line button:hover {
   color: var(--brand);
 }
 .danmaku p,
@@ -469,6 +468,9 @@ h1 {
   margin: 20px auto;
   text-align: center;
   color: var(--muted);
+}
+.retry {
+  color: var(--brand);
 }
 .related {
   margin-top: 20px;
@@ -521,39 +523,55 @@ h2 {
 </style>
 
 <style lang="scss">
-/* 弹幕插件默认把发送按钮、滑杆和图标写成 B 站蓝，这里统一成站点主题色。 */
-.watch .bar .artplayer-plugin-danmuku {
-  .apd-send {
+/* 弹幕插件默认把发送按钮、滑杆和图标写成 B 站蓝，这里统一成站点主题色。
+   插件全屏时会把挂载节点移入播放器内部，所以作用域用 .watch，而不是 .bar。 */
+.watch .artplayer-plugin-danmuku {
+  .apd-send:not(.apd-lock) {
     background-color: var(--brand);
     color: #fff;
 
-    &:hover:not(.apd-lock) {
+    &:hover {
       background-color: var(--brand-hover);
     }
-  }
-
-  .apd-slider-progress,
-  .apd-slider-dot {
-    background-color: var(--brand);
-  }
-
-  .apd-mode:hover,
-  .apd-other:hover {
-    color: var(--brand);
   }
 
   path[fill='#00AEEC' i] {
     fill: var(--brand);
   }
+
+  /* 设置浮层是近黑底，用更亮的青瓜绿保证文字、图标和滑杆的可读性。 */
+  .apd-config-panel-inner,
+  .apd-style-panel-inner {
+    path[fill='#00AEEC' i] {
+      fill: var(--brand-bright);
+    }
+
+    .apd-slider .apd-slider-progress,
+    .apd-slider .apd-slider-dot {
+      background-color: var(--brand-bright);
+    }
+
+    .apd-mode:hover,
+    .apd-other:hover {
+      color: var(--brand-bright);
+    }
+  }
 }
 
-.watch .bar[data-danmuku-mode='0'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='0'],
-.watch .bar[data-danmuku-mode='1'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='1'],
-.watch .bar[data-danmuku-mode='2'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='2'] {
-  color: var(--brand);
+/* 全屏时图标落在深色控制栏上，使用亮绿色；发送按钮仍保留主色底白字。 */
+.watch .art-video-player .artplayer-plugin-danmuku {
+  path[fill='#00AEEC' i] {
+    fill: var(--brand-bright);
+  }
+}
+
+.watch [data-danmuku-mode='0'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='0'],
+.watch [data-danmuku-mode='1'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='1'],
+.watch [data-danmuku-mode='2'] .artplayer-plugin-danmuku .apd-style-mode [data-mode='2'] {
+  color: var(--brand-bright);
 
   path {
-    fill: var(--brand);
+    fill: var(--brand-bright);
   }
 }
 </style>
