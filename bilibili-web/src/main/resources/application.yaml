@@ -1,6 +1,6 @@
 # =====================================================================
 #  公共配置（所有环境共用）
-#  环境差异配置见 application-dev.yml / application-prod.yml
+#  环境差异配置见 application-dev.yaml / application-prod.yaml
 #  默认环境：dev（可用 --spring.profiles.active=prod 覆盖）
 # =====================================================================
 spring:
@@ -37,5 +37,7 @@ sa-token:
   is-share: false
   # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
   token-style: uuid
-  # 是否输出操作日志
-  is-log: true
+  # 前端通过 sessionStorage + satoken 请求头传递凭证，不写入浏览器 Cookie
+  is-read-cookie: false
+  # 不输出登录/退出等操作日志：Sa-Token 的操作日志包含完整会话 token
+  is-log: false

@@ -81,7 +81,7 @@ try { $zip.Entries | Where-Object FullName -like 'BOOT-INF/classes/application*'
 
 - 只有 `/api/upload` 使用 510 MB 请求体上限、600 秒读写超时并关闭请求缓冲。后端单个视频限制 500 MB，封面限制 5 MB。
 - 首页刷新时重新验证 index.html。带哈希的静态资源缓存一年，缺失时返回 404。其他前端路径交给 Vue Router 处理。
-- 生产环境为实际域名配置 HTTPS 证书或使用前置 TLS 终止，检查 Sa-Token Cookie 的 Secure 和 SameSite 设置。当前站点片段只提供 HTTP 入口。
+- 生产环境应为实际域名配置 HTTPS 证书或使用前置 TLS 终止。当前站点片段只提供 HTTP 入口；前端通过 `satoken` 请求头携带会话凭证（已禁用 Cookie 写入），正式上线前必须补上 HTTPS，避免凭证以明文经过网络。
 - 视频和封面直接来自 OSS。HTTPS 站点应返回 HTTPS 媒体地址，检查防盗链、浏览器所需的跨域策略和 Range 支持。以下命令只请求开头 1024 字节，预期得到 206 和正确的 Content-Range。
 
 ```bash

@@ -126,7 +126,7 @@ pnpm --dir bilibili-ui build
 
 ## 配置与部署说明
 
-- 登录态由 Sa-Token 保存到 Redis；Redis 未启动或连接失败时，登录和需要登录的接口不可用。重启后端不会丢失登录态。
+- 登录态由 Sa-Token 保存到 Redis；前端通过 `satoken` 请求头携带凭证，应用不写入浏览器 Cookie，且不输出含 token 的 Sa-Token 操作日志。Redis 未启动或连接失败时，登录和需要登录的接口不可用；重启后端不会丢失登录态。
 - 开发凭据只放在被忽略的 `application-dev.yaml`；生产配置通过环境变量注入，必填变量、Redis、OSS 和 Nginx 配置见 [application-prod.yaml](bilibili-web/src/main/resources/application-prod.yaml) 与 [部署说明](deploy/README.md)。
 - 观看历史依赖 `V001__watch_history.sql`；已有数据库升级前需要先执行迁移。
 - 本仓库没有提交 `.idea/`、`.dsh/`、`logs/`、`target/`、`dist/`、`node_modules/`、`deploy/.local/` 等本机生成内容，克隆后按上述步骤初始化即可。
@@ -137,6 +137,9 @@ pnpm --dir bilibili-ui build
 - 没有标签/话题、收藏夹分组、关注/粉丝、站内通知和资料编辑；搜索只匹配标题和简介。
 - 没有接口限流、评论/弹幕频率限制和敏感词过滤；没有 CI 和浏览器端自动化测试。
 - 视频直接播放 OSS 原文件，没有转码、多清晰度、CDN 或私有读 URL；删除视频只做逻辑删除，不清理 OSS 文件。
+- 投币上限（每人每视频最多 2 币）的校验仍是“先查后写”，极端并发下可能超出上限；公开部署前应改为带条件的原子更新。
+- OSS 地址校验目前只匹配公共域名前缀，上传只校验扩展名和声明的 Content-Type；公开部署前建议改为 URI 精确校验并增加内容嗅探。
+- 删除一级评论只逻辑删除评论本身，回复会随之不可见，但 `comment_count` 只减 1；需要明确级联或保留策略并校正计数。
 - 已知问题的修复优先级见 [功能现状与后续路线](docs/feature-priority.md)。
 
 ## 更多文档
