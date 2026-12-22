@@ -1,6 +1,6 @@
 # 黄瓜小站 · 视频社区（mimic-bilibili）
 
-黄瓜小站是一个面向学习与技术实践的全栈视频社区项目，后端使用 Spring Boot 3，前端使用 Vue 3。仓库名沿用 `mimic-bilibili`；界面和交互参考哔哩哔哩，使用自有的「黄瓜小站」品牌与青瓜绿配色，非官方项目，仅供学习交流。
+一个面向学习与技术实践的全栈视频社区项目，后端使用 Spring Boot 3，前端使用 Vue 3。仓库名沿用 `mimic-bilibili`；界面和交互参考哔哩哔哩，非官方项目，仅供学习交流。
 
 ## 功能
 
@@ -103,8 +103,6 @@ pnpm --dir bilibili-ui dev
 pnpm --dir bilibili-ui build
 ```
 
-产物位于 `bilibili-ui/dist/`，前端接口、页面行为和开发细节见 [bilibili-ui/README.md](bilibili-ui/README.md)。
-
 ### 6. Windows 一键脚本（可选）
 
 仓库提供 `start.bat` / `stop.bat`，会部署前端到 Nginx 并启停后端。使用前需要先启动 MySQL、Redis，准备好本地配置和 Nginx：将官方 Nginx Windows 包解压到 `deploy/.local/`，或设置环境变量 `BILIBILI_NGINX_HOME` 指向 Nginx 目录。脚本默认复用已运行的后端（例如 IDE 启动的 8080），不会主动停止外部后端。详见 [deploy/README.md](deploy/README.md)。
@@ -140,15 +138,12 @@ pnpm --dir bilibili-ui build
 - 投币上限（每人每视频最多 2 币）的校验仍是“先查后写”，极端并发下可能超出上限；公开部署前应改为带条件的原子更新。
 - OSS 地址校验目前只匹配公共域名前缀，上传只校验扩展名和声明的 Content-Type；公开部署前建议改为 URI 精确校验并增加内容嗅探。
 - 删除一级评论只逻辑删除评论本身，回复会随之不可见，但 `comment_count` 只减 1；需要明确级联或保留策略并校正计数。
-- 已知问题的修复优先级见 [功能现状与后续路线](docs/feature-priority.md)。
 
 ## 更多文档
 
-- [前端说明与页面接口](bilibili-ui/README.md)
 - [本地验证、Windows 脚本与 Linux 部署](deploy/README.md)
 - [数据库迁移](sql/migrations/README.md)
-- [功能现状与后续路线](docs/feature-priority.md)
 
 ## 说明
 
-这是一个个人学习项目，界面和功能参考哔哩哔哩，使用「黄瓜小站」作为演示品牌，非官方、非商用。视频、弹幕、评论等内容由使用者自行上传，项目不附带此类内容。
+这是一个个人学习项目，界面和功能参考哔哩哔哩，非官方、非商用。视频、弹幕、评论等内容由使用者自行上传，项目不附带此类内容。
