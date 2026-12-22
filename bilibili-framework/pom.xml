@@ -54,6 +54,11 @@
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-spring-boot3-starter</artifactId>
         </dependency>
+        <!-- 将 Sa-Token 默认内存会话存储替换为 Redis；自动带入 spring-boot-starter-data-redis -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-template</artifactId>
+        </dependency>
         <!--加密密码-->
         <dependency>
             <groupId>org.springframework.security</groupId>

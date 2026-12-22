@@ -2,7 +2,7 @@
 import { computed, ref, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { onClickOutside, useWindowScroll } from '@vueuse/core'
-import { ChevronUp, CircleDollarSign, CloudUpload, House, LogOut, UserRound } from 'lucide-vue-next'
+import { ChevronUp, CircleDollarSign, CloudUpload, History, House, LogOut, Search, Star, UserRound, X } from 'lucide-vue-next'
 import { ElDialog } from 'element-plus'
 import 'element-plus/es/components/dialog/style/css'
 import Avatar from './components/Avatar.vue'
@@ -14,6 +14,19 @@ const route = useRoute()
 const router = useRouter()
 const { y } = useWindowScroll()
 const home = computed(() => route.name === 'home')
+const inSpace = computed(() => route.name === 'space')
+const searchLabel = computed(() => (inSpace.value ? '搜索空间投稿' : '搜索视频标题或简介'))
+const keyword = computed(() => {
+  const value = route.query.keyword
+  return (home.value || inSpace.value) && typeof value === 'string' ? value.trim().slice(0, 50) : ''
+})
+const draft = ref('')
+function search(value: string) {
+  draft.value = value.trim()
+  if (!draft.value && !keyword.value) return
+  const path = inSpace.value ? route.path : '/'
+  void router.push({ path, query: { keyword: draft.value || undefined } })
+}
 const account = ref<HTMLElement>()
 const menu = ref(false)
 onClickOutside(account, () => (menu.value = false))
@@ -21,13 +34,20 @@ watch(
   () => route.fullPath,
   () => {
     menu.value = false
+    draft.value = keyword.value
+  },
+  { immediate: true },
+)
+watch(
+  () => auth.user,
+  (user) => {
+    if (!user && route.meta.requiresAuth) void router.replace('/')
   },
 )
 async function logout() {
   try {
     await auth.logout()
     menu.value = false
-    if (route.name === 'upload') await router.replace('/')
   } catch {
     /* 接口已显示原因 */
   }
@@ -52,10 +72,24 @@ function toTop() {
           <path d="m10 3 5 5m7-5-5 5" />
           <rect x="2" y="8" width="28" height="21" rx="6" />
           <path d="m8 17 4-2m8 0 4 2m-11 5q3 3 6 0" /></svg
-        >bilibili
+        ><span>bilibili</span>
       </RouterLink>
       <RouterLink class="nav-home" to="/"><House :size="17" /> 首页</RouterLink>
-      <div class="space"></div>
+      <form class="video-search" role="search" :aria-label="searchLabel" @submit.prevent="search(draft)">
+        <input
+          v-model="draft"
+          type="search"
+          maxlength="50"
+          enterkeyhint="search"
+          :placeholder="searchLabel"
+          :aria-label="searchLabel"
+          @keydown.esc="!$event.isComposing && search('')"
+        />
+        <button v-if="draft || keyword" type="button" aria-label="清空搜索" @click="search('')">
+          <X :size="16" />
+        </button>
+        <button type="submit" aria-label="搜索"><Search :size="19" /></button>
+      </form>
       <div v-if="auth.user" ref="account" class="account">
         <button class="identity" :aria-expanded="menu" aria-label="用户菜单" @click="menu = !menu">
           <Avatar :user="auth.user" /><span>{{ auth.user.nickname }}</span>
@@ -63,17 +97,19 @@ function toTop() {
         <div v-if="menu" class="menu">
           <p><CircleDollarSign :size="18" /> 硬币 {{ auth.user.coin }}</p>
           <RouterLink :to="'/space/' + auth.user.id"><UserRound :size="18" /> 个人空间</RouterLink>
+          <RouterLink to="/favorites"><Star :size="18" /> 我的收藏</RouterLink>
+          <RouterLink to="/history"><History :size="18" /> 观看历史</RouterLink>
           <button @click="logout"><LogOut :size="18" /> 退出登录</button>
         </div>
       </div>
       <button v-else-if="route.name !== 'login'" class="signin" @click="auth.requireLogin">登录</button>
-      <RouterLink class="upload" to="/creator/upload"><CloudUpload :size="19" />投稿</RouterLink>
+      <RouterLink class="upload" to="/creator/upload" aria-label="投稿"><CloudUpload :size="19" /><span>投稿</span></RouterLink>
     </div>
   </header>
   <div v-if="!home" class="spacer"></div>
   <RouterView v-slot="{ Component }">
     <KeepAlive include="Home">
-      <component :is="Component" :key="route.path" />
+      <component :is="Component" :key="route.path" v-bind="home || inSpace ? { keyword } : {}" />
     </KeepAlive>
   </RouterView>
   <ElDialog
@@ -121,8 +157,51 @@ function toTop() {
   width: 32px;
   margin: -5px 6px 0 0;
 }
-.nav > .space {
-  flex: 1;
+.video-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 480px;
+  max-width: 520px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 3px 4px 3px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #18191c;
+  background: #f6f7f8;
+  &:focus-within {
+    background: white;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px #00aeec26;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 0;
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+  button {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    color: #61666d;
+    &:hover {
+      color: #009ed7;
+      background: #dff4fc;
+    }
+  }
+}
+.overlay .video-search {
+  background: #fffffff2;
+}
+.nav > :not(.video-search) {
+  flex: none;
 }
 .nav-home,
 .identity,
@@ -247,6 +326,11 @@ function toTop() {
   height: 40px;
   z-index: 12;
 }
+@media (max-width: 900px) {
+  .identity > span:last-child {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .nav {
     gap: 12px;
@@ -258,7 +342,6 @@ function toTop() {
     width: 26px;
   }
   .nav-home,
-  .identity > span:last-child,
   .art {
     display: none;
   }
@@ -275,6 +358,27 @@ function toTop() {
   .signin {
     width: 33px;
     height: 33px;
+  }
+}
+@media (max-width: 520px) {
+  .nav {
+    gap: 8px;
+  }
+  .logo span,
+  .upload span {
+    display: none;
+  }
+  .logo svg {
+    margin: 0;
+  }
+  .upload {
+    padding: 7px;
+  }
+  .video-search {
+    padding: 1px 2px 1px 9px;
+    input::placeholder {
+      font-size: 13px;
+    }
   }
 }
 </style>

@@ -3,29 +3,44 @@ package zsj.bilibilinteraction.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import zsj.bilibilicommon.exception.BusinessException;
+import zsj.bilibilicommon.result.PageVO;
 import zsj.bilibilicommon.result.Result;
 import zsj.bilibilicommon.result.ResultCode;
 import zsj.bilibiliuser.mapper.UserMapper;
 import zsj.bilibiliuser.pojo.entity.UserEntity;
 import zsj.bilibilivideo.mapper.VideoMapper;
 import zsj.bilibilivideo.pojo.entity.VideoEntity;
+import zsj.bilibilivideo.pojo.vo.UserBriefVO;
+import zsj.bilibilivideo.pojo.vo.VideoCardVO;
 import zsj.bilibilinteraction.mapper.VideoCoinMapper;
 import zsj.bilibilinteraction.mapper.VideoFavoriteMapper;
 import zsj.bilibilinteraction.mapper.VideoLikeMapper;
 import zsj.bilibilinteraction.pojo.dto.CoinDTO;
+import zsj.bilibilinteraction.pojo.dto.FavoriteListDTO;
 import zsj.bilibilinteraction.pojo.entity.VideoCoinEntity;
 import zsj.bilibilinteraction.pojo.entity.VideoFavoriteEntity;
 import zsj.bilibilinteraction.pojo.entity.VideoLikeEntity;
 import zsj.bilibilinteraction.pojo.vo.CoinVO;
 import zsj.bilibilinteraction.pojo.vo.FavoriteVO;
+import zsj.bilibilinteraction.pojo.vo.FavoriteVideoRow;
 import zsj.bilibilinteraction.pojo.vo.InteractionVO;
 import zsj.bilibilinteraction.pojo.vo.LikeVO;
 import zsj.bilibilinteraction.service.InteractionService;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 互动服务实现：点赞、投币、收藏。
@@ -229,6 +244,36 @@ public class InteractionServiceImpl implements InteractionService {
         return Result.ok(vo);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Result<PageVO<VideoCardVO>> listFavorites(FavoriteListDTO query) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        Page<FavoriteVideoRow> pageParam = new Page<>(query.getPage(), query.getSize());
+        IPage<FavoriteVideoRow> result = videoFavoriteMapper.selectFavoritePage(pageParam, userId);
+
+        List<FavoriteVideoRow> rows = result.getRecords();
+        if (rows.isEmpty()) {
+            return Result.ok(PageVO.of(Collections.emptyList(),
+                    result.getTotal(), result.getCurrent(), result.getSize()));
+        }
+
+        // 批量查作者，避免逐条查询；已逻辑删除的作者不会返回，author 按 null 处理
+        Set<Long> authorIds = rows.stream()
+                .map(FavoriteVideoRow::getAuthorId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, UserEntity> authorMap = authorIds.isEmpty()
+                ? Collections.emptyMap()
+                : userMapper.selectBatchIds(authorIds).stream()
+                        .collect(Collectors.toMap(UserEntity::getId, Function.identity()));
+
+        List<VideoCardVO> records = rows.stream()
+                .map(row -> toFavoriteCard(row, authorMap.get(row.getAuthorId())))
+                .toList();
+        return Result.ok(PageVO.of(records, result.getTotal(),
+                result.getCurrent(), result.getSize()));
+    }
+
     // ==================== 状态查询 ====================
 
     @Override
@@ -308,5 +353,35 @@ public class InteractionServiceImpl implements InteractionService {
                 new LambdaUpdateWrapper<VideoEntity>()
                         .eq(VideoEntity::getId, videoId)
                         .setSql("favorite_count = GREATEST(favorite_count - 1, 0)"));
+    }
+
+    /**
+     * 收藏列表查询行转视频卡片。
+     */
+    private VideoCardVO toFavoriteCard(FavoriteVideoRow row, UserEntity author) {
+        VideoCardVO vo = new VideoCardVO();
+        vo.setId(row.getVideoId());
+        vo.setTitle(row.getTitle());
+        vo.setCoverUrl(row.getCoverUrl());
+        vo.setDuration(row.getDuration());
+        vo.setPlayCount(row.getPlayCount());
+        vo.setDanmakuCount(row.getDanmakuCount());
+        vo.setCreateTime(row.getCreateTime());
+        vo.setAuthor(toUserBrief(author));
+        return vo;
+    }
+
+    /**
+     * 用户实体转作者简要信息；作者不存在时返回 null。
+     */
+    private UserBriefVO toUserBrief(UserEntity user) {
+        if (user == null) {
+            return null;
+        }
+        UserBriefVO vo = new UserBriefVO();
+        vo.setId(user.getId());
+        vo.setNickname(user.getNickname());
+        vo.setAvatar(user.getAvatar());
+        return vo;
     }
 }

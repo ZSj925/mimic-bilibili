@@ -42,6 +42,10 @@ export interface Video {
   createTime: string
   author: Brief | null
 }
+export interface HistoryVideo extends Video {
+  progressSeconds: number
+  lastWatchTime: string
+}
 export interface Interaction {
   videoId: string
   liked: boolean
@@ -52,12 +56,14 @@ export interface Interaction {
   coinCount: number
   favoriteCount: number
 }
-export interface Publication {
+export interface VideoUpdate {
   title: string
   categoryId: number
   description: string
-  videoUrl: string
   coverUrl: string
+}
+export interface Publication extends VideoUpdate {
+  videoUrl: string
   duration: number
 }
 export interface Detail extends Video, Publication {

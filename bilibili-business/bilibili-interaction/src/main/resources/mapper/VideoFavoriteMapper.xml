@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="zsj.bilibilinteraction.mapper.VideoFavoriteMapper">
+    <!--
+        收藏列表分页：按当前用户过滤，按收藏时间倒序。
+        自定义 SQL 不会自动追加逻辑删除条件，video 的 deleted / status 必须显式过滤。
+        分页插件的 count 查询会复用同一段条件，因此 total 不包含已删除或未发布的视频。
+    -->
+    <resultMap id="favoriteVideoRowMap" type="zsj.bilibilinteraction.pojo.vo.FavoriteVideoRow">
+        <id property="videoId" column="video_id"/>
+        <result property="authorId" column="author_id"/>
+        <result property="title" column="title"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="duration" column="duration"/>
+        <result property="playCount" column="play_count"/>
+        <result property="danmakuCount" column="danmaku_count"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectFavoritePage" resultMap="favoriteVideoRowMap">
+        SELECT
+            v.id          AS video_id,
+            v.user_id     AS author_id,
+            v.title,
+            v.cover_url,
+            v.duration,
+            v.play_count,
+            v.danmaku_count,
+            v.create_time
+        FROM video_favorite f
+        INNER JOIN video v ON v.id = f.video_id
+        WHERE f.user_id = #{userId}
+          AND v.deleted = 0
+          AND v.status = 1
+        ORDER BY f.create_time DESC, f.id DESC
+    </select>
+</mapper>

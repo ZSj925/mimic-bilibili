@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="zsj.bilibilinteraction.mapper.WatchHistoryMapper">
+    <resultMap id="historyVideoRowMap" type="zsj.bilibilinteraction.pojo.vo.HistoryVideoRow">
+        <id property="videoId" column="video_id"/>
+        <result property="authorId" column="author_id"/>
+        <result property="title" column="title"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="duration" column="duration"/>
+        <result property="playCount" column="play_count"/>
+        <result property="danmakuCount" column="danmaku_count"/>
+        <result property="createTime" column="create_time"/>
+        <result property="progressSeconds" column="progress_seconds"/>
+        <result property="lastWatchTime" column="last_watch_time"/>
+    </resultMap>
+
+    <!--
+        按 user_id + video_id 唯一键 upsert。
+        每次上报都显式刷新 update_time，即使 progress_seconds 没变，也能让该视频重新排到历史最前。
+    -->
+    <insert id="upsertProgress">
+        INSERT INTO watch_history (
+            id, user_id, video_id, progress_seconds, create_time, update_time
+        ) VALUES (
+            #{id}, #{userId}, #{videoId}, #{progressSeconds}, #{now}, #{now}
+        )
+        ON DUPLICATE KEY UPDATE
+            progress_seconds = #{progressSeconds},
+            update_time = #{now}
+    </insert>
+
+    <!--
+        历史列表分页：按当前用户过滤，按最近观看时间倒序。
+        自定义 SQL 不会自动追加逻辑删除条件，video 的 deleted / status 必须显式过滤；
+        分页插件的 count 查询复用同一段条件，因此 total 不包含已删除或未发布的视频。
+    -->
+    <select id="selectHistoryPage" resultMap="historyVideoRowMap">
+        SELECT
+            wh.video_id    AS video_id,
+            v.user_id      AS author_id,
+            v.title,
+            v.cover_url,
+            v.duration,
+            v.play_count,
+            v.danmaku_count,
+            v.create_time,
+            wh.progress_seconds,
+            wh.update_time AS last_watch_time
+        FROM watch_history wh
+        INNER JOIN video v ON v.id = wh.video_id
+        WHERE wh.user_id = #{userId}
+          AND v.deleted = 0
+          AND v.status = 1
+        ORDER BY wh.update_time DESC, wh.id DESC
+    </select>
+</mapper>

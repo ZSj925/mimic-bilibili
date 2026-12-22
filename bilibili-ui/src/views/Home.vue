@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, ref, shallowRef } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue'
 import { useEventListener, useIntersectionObserver, usePreferredReducedMotion } from '@vueuse/core'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import type { Swiper as SwiperType } from 'swiper'
@@ -21,10 +21,12 @@ import { api } from '../api'
 import type { Video, Category, Sort } from '../types'
 
 defineOptions({ name: 'Home' })
+const props = defineProps<{ keyword: string }>()
 const categories = ref<Category[]>([])
 const selected = ref<number>()
 const sort = ref<Sort>('new')
 const records = ref<Video[]>([])
+const total = ref(0)
 const featured = ref<Video[]>([])
 const loading = ref(false)
 const error = ref(false)
@@ -39,9 +41,13 @@ const cards = computed(() => records.value.filter((x) => !featured.value.some((f
 let page = 0
 let version = 0
 let active = true
-let needsRefresh = false
+let needsRefresh: 'published' | 'changed' | undefined
 useEventListener(window, 'bili:published', () => {
-  needsRefresh = true
+  needsRefresh = 'published'
+})
+useEventListener(window, ['bili:video-removed', 'bili:video-updated'], () => {
+  if (active) load(true)
+  else needsRefresh = 'changed'
 })
 
 async function loadCategories() {
@@ -53,12 +59,13 @@ async function loadCategories() {
   }
 }
 
-// 一次只加载一页。切换分区或排序后，忽略旧请求返回的结果。
+// 搜索、分区或排序变化时从第一页开始，忽略旧请求返回的结果。
 async function load(reset = false) {
   if (loading.value && !reset) return
   if (reset) {
     version++
     page = 0
+    total.value = 0
     records.value = []
     featured.value = []
     current.value = 0
@@ -68,8 +75,14 @@ async function load(reset = false) {
   loading.value = true
   error.value = false
   try {
-    const params = { page: page + 1, size: 20, sort: sort.value, categoryId: selected.value }
-    const showCarousel = page === 0 && !selected.value && sort.value === 'new'
+    const params = {
+      page: page + 1,
+      size: 20,
+      sort: sort.value,
+      categoryId: selected.value,
+      keyword: props.keyword || undefined,
+    }
+    const showCarousel = page === 0 && !props.keyword && !selected.value && sort.value === 'new'
     const [result, popular] = await Promise.all([
       api.videos(params),
       showCarousel ? api.videos({ page: 1, size: 5, sort: 'hot' }).catch(() => null) : null,
@@ -82,6 +95,7 @@ async function load(reset = false) {
     const ids = new Set(records.value.map((item) => item.id))
     records.value.push(...result.records.filter((item) => !ids.has(item.id)))
     page = result.page
+    total.value = result.total
     more.value = result.page < result.pages
   } catch {
     if (seq === version) error.value = true
@@ -95,6 +109,13 @@ function change(categoryId?: number, order = sort.value) {
   sort.value = order
   load(true)
 }
+watch(
+  () => props.keyword,
+  () => {
+    if (active) load(true)
+    else needsRefresh = 'changed'
+  },
+)
 onMounted(() => {
   loadCategories()
   load(true)
@@ -105,10 +126,9 @@ onDeactivated(() => {
 })
 onActivated(() => {
   active = true
-  if (needsRefresh) {
-    needsRefresh = false
-    change(undefined, 'new')
-  }
+  if (needsRefresh === 'published') change(undefined, 'new')
+  if (needsRefresh === 'changed') load(true)
+  needsRefresh = undefined
   if (reduced.value !== 'reduce') slider.value?.autoplay?.start()
 })
 useIntersectionObserver(
@@ -156,6 +176,12 @@ useIntersectionObserver(
         <button class="refresh" :disabled="loading" @click="load(true)">
           <RefreshCw :size="16" :class="{ spin: loading }" /> 刷新
         </button>
+      </div>
+      <div v-if="keyword" class="results" role="status">
+        <strong :title="keyword">{{ keyword }}</strong>
+        <span v-if="loading && !records.length">搜索中…</span>
+        <span v-else-if="!error">共 {{ total }} 个视频</span>
+        <RouterLink to="/">清空搜索</RouterLink>
       </div>
       <section class="grid" aria-label="视频列表">
         <div v-if="featured.length" class="showcase">
@@ -205,6 +231,12 @@ useIntersectionObserver(
       <div v-if="error" class="state">
         <p>视频列表加载失败</p>
         <button class="primary" @click="load()">重新加载</button>
+      </div>
+      <div v-else-if="!loading && !records.length && keyword" class="state">
+        <TvMinimalPlay :size="60" />
+        <h2>{{ selected ? '当前分区没有匹配的视频' : '没有找到相关视频' }}</h2>
+        <button v-if="selected" class="primary" @click="change()">搜索全部分区</button>
+        <p v-else>试试更短的关键词，或检查一下拼写</p>
       </div>
       <div v-else-if="!loading && !records.length" class="state">
         <TvMinimalPlay :size="60" />
@@ -325,6 +357,23 @@ useIntersectionObserver(
 @keyframes rotate {
   to {
     transform: rotate(360deg);
+  }
+}
+.results {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #61666d;
+  white-space: nowrap;
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #18191c;
+    font-size: 17px;
+  }
+  a {
+    color: #008abf;
   }
 }
 .showcase {

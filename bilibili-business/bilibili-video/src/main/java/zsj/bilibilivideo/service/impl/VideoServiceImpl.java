@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import zsj.bilibilicommon.exception.BusinessException;
 import zsj.bilibilicommon.result.PageVO;
 import zsj.bilibilicommon.result.Result;
@@ -18,6 +19,7 @@ import zsj.bilibilivideo.mapper.CategoryMapper;
 import zsj.bilibilivideo.mapper.VideoMapper;
 import zsj.bilibilivideo.pojo.dto.VideoCreateDTO;
 import zsj.bilibilivideo.pojo.dto.VideoListDTO;
+import zsj.bilibilivideo.pojo.dto.VideoUpdateDTO;
 import zsj.bilibilivideo.pojo.entity.CategoryEntity;
 import zsj.bilibilivideo.pojo.entity.VideoEntity;
 import zsj.bilibilivideo.pojo.vo.UserBriefVO;
@@ -119,16 +121,7 @@ public class VideoServiceImpl implements VideoService {
     @Override
     public Result<VideoIdVO> create(VideoCreateDTO dto) {
         // 1. 校验分区：必须存在、启用、且是叶子分区
-        CategoryEntity category = categoryMapper.selectById(dto.getCategoryId());
-        if (category == null || category.getStatus() == null || category.getStatus() != 1) {
-            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "分区不存在或已停用");
-        }
-        Long childCount = categoryMapper.selectCount(
-                new LambdaQueryWrapper<CategoryEntity>()
-                        .eq(CategoryEntity::getParentId, dto.getCategoryId()));
-        if (childCount > 0) {
-            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "只能选择子分区");
-        }
+        validateLeafCategory(dto.getCategoryId());
 
         // 2. 校验 URL 属于当前 OSS 域名，防止提交任意外链
         checkOssUrl(dto.getCoverUrl(), "封面");
@@ -175,6 +168,7 @@ public class VideoServiceImpl implements VideoService {
         // 1. 参数兜底
         String sort = (query.getSort() == null || query.getSort().isBlank())
                 ? "new" : query.getSort();
+        String keyword = query.getKeyword() == null ? "" : query.getKeyword().trim();
 
         // 2. 分页参数
         Page<VideoEntity> pageParam = new Page<>(query.getPage(), query.getSize());
@@ -184,6 +178,13 @@ public class VideoServiceImpl implements VideoService {
                 .eq(VideoEntity::getStatus, 1)
                 .eq(query.getCategoryId() != null, VideoEntity::getCategoryId, query.getCategoryId())
                 .eq(query.getUserId() != null, VideoEntity::getUserId, query.getUserId());
+
+        // 关键词同时匹配标题和简介；使用参数绑定，不拼接 SQL
+        if (!keyword.isEmpty()) {
+            wrapper.and(w -> w.like(VideoEntity::getTitle, keyword)
+                    .or()
+                    .like(VideoEntity::getDescription, keyword));
+        }
 
         if ("hot".equals(sort)) {
             wrapper.orderByDesc(VideoEntity::getPlayCount)
@@ -241,13 +242,122 @@ public class VideoServiceImpl implements VideoService {
         // 3. 重新查一次，保证返回值包含本次 +1
         video = videoMapper.selectById(id);
 
-        // 4. 查分区名，分区被删时降级为空串
+        // 4. 查分区名和作者，组装详情
+        return Result.ok(toDetailVO(video));
+    }
+
+    /**
+     * 获取自己的视频编辑信息，不增加播放量。
+     */
+    @Override
+    public Result<VideoDetailVO> getForEdit(Long id) {
+        VideoEntity video = requireOwnedVideo(id);
+        return Result.ok(toDetailVO(video));
+    }
+
+    /**
+     * 编辑自己的视频。
+     *
+     * <p>只更新标题、封面、简介和分区；视频地址、时长、作者、状态和计数保持不变。</p>
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<VideoDetailVO> update(Long id, VideoUpdateDTO dto) {
+        requireOwnedVideo(id);
+        validateLeafCategory(dto.getCategoryId());
+        checkOssUrl(dto.getCoverUrl(), "封面");
+
+        Long userId = StpUtil.getLoginIdAsLong();
+        int updated = videoMapper.update(null,
+                new LambdaUpdateWrapper<VideoEntity>()
+                        .eq(VideoEntity::getId, id)
+                        .eq(VideoEntity::getUserId, userId)
+                        .set(VideoEntity::getTitle, dto.getTitle())
+                        .set(VideoEntity::getCoverUrl, dto.getCoverUrl())
+                        .set(VideoEntity::getDescription,
+                                dto.getDescription() == null ? "" : dto.getDescription())
+                        .set(VideoEntity::getCategoryId, dto.getCategoryId()));
+        if (updated == 0) {
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
+        }
+
+        VideoEntity latest = videoMapper.selectById(id);
+        if (latest == null) {
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
+        }
+
+        log.info("编辑视频成功，videoId={}, userId={}", id, userId);
+        return Result.ok(toDetailVO(latest));
+    }
+
+    /**
+     * 删除自己的视频（逻辑删除）。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Void> delete(Long id) {
+        // 1. 查视频，逻辑删除的记录由 @TableLogic 自动过滤
+        VideoEntity video = videoMapper.selectById(id);
+        if (video == null) {
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
+        }
+
+        // 2. 只有投稿人本人可以删除
+        Long userId = StpUtil.getLoginIdAsLong();
+        if (!userId.equals(video.getUserId())) {
+            throw new BusinessException(ResultCode.FORBIDDEN);
+        }
+
+        // 3. 逻辑删除：@TableLogic 会生成 UPDATE ... SET deleted = 1
+        if (videoMapper.deleteById(id) == 0) {
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
+        }
+
+        log.info("删除视频成功，videoId={}, userId={}", id, userId);
+        return Result.ok();
+    }
+
+    /**
+     * 校验分区存在、启用且为叶子分区。
+     */
+    private void validateLeafCategory(Integer categoryId) {
+        CategoryEntity category = categoryMapper.selectById(categoryId);
+        if (category == null || category.getStatus() == null || category.getStatus() != 1) {
+            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "分区不存在或已停用");
+        }
+        Long childCount = categoryMapper.selectCount(
+                new LambdaQueryWrapper<CategoryEntity>()
+                        .eq(CategoryEntity::getParentId, categoryId));
+        if (childCount > 0) {
+            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND, "只能选择子分区");
+        }
+    }
+
+    /**
+     * 校验视频存在且当前登录用户是作者，返回视频实体。
+     */
+    private VideoEntity requireOwnedVideo(Long id) {
+        VideoEntity video = videoMapper.selectById(id);
+        if (video == null) {
+            throw new BusinessException(ResultCode.VIDEO_NOT_FOUND);
+        }
+        Long userId = StpUtil.getLoginIdAsLong();
+        if (!userId.equals(video.getUserId())) {
+            throw new BusinessException(ResultCode.FORBIDDEN);
+        }
+        return video;
+    }
+
+    /**
+     * 视频实体转详情 VO，查询分区名和作者；分区/作者不存在时降级。
+     */
+    private VideoDetailVO toDetailVO(VideoEntity video) {
+        // 查分区名，分区被删时降级为空串
         CategoryEntity category = categoryMapper.selectById(video.getCategoryId());
 
-        // 5. 查作者，用户被删时 author 为 null
+        // 查作者，用户被删时 author 为 null
         UserEntity author = userMapper.selectById(video.getUserId());
 
-        // 6. 组装
         VideoDetailVO vo = new VideoDetailVO();
         vo.setId(video.getId());
         vo.setTitle(video.getTitle());
@@ -265,8 +375,7 @@ public class VideoServiceImpl implements VideoService {
         vo.setFavoriteCount(video.getFavoriteCount());
         vo.setCreateTime(video.getCreateTime());
         vo.setAuthor(toUserVO(author));
-
-        return Result.ok(vo);
+        return vo;
     }
 
     /**

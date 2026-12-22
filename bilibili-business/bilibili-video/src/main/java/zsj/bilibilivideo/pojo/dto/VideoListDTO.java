@@ -3,6 +3,7 @@ package zsj.bilibilivideo.pojo.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 
@@ -33,9 +34,14 @@ public class VideoListDTO {
     private Long userId;
 
     /**
+     * 搜索关键词，匹配标题或简介
+     */
+    @Size(max = 50, message = "keyword 最长 50 个字符")
+    private String keyword;
+
+    /**
      * 排序：`new` 最新 / `hot` 最热
      */
     @Pattern(regexp = "new|hot", message = "sort 只支持 new 或 hot")
     private String sort = "new";
 }
-

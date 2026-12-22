@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ChevronDown, CirclePlay, MessageSquareText, Trash2 } from 'lucide-vue-next'
 import { ElMessageBox } from 'element-plus'
 import Artplayer from 'artplayer'
@@ -12,14 +12,20 @@ import artplayerPluginDanmuku, {
 import { useStorage } from '@vueuse/core'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { useWatchProgress } from '../useWatchProgress'
 import type { Danmaku, Detail, Video } from '../types'
 import { duration, numberLabel } from '../format'
 import VideoActions from '../components/VideoActions.vue'
 import CommentList from '../components/CommentList.vue'
+import VideoOwnerActions from '../components/VideoOwnerActions.vue'
 import VideoCard from '../components/VideoCard.vue'
 import Avatar from '../components/Avatar.vue'
 
-const id = String(useRoute().params.id)
+const route = useRoute()
+const id = String(route.params.id)
+const resumeAt = Number(route.query.t)
+const { media, syncFailed, report } = useWatchProgress(id)
+const router = useRouter()
 const auth = useAuth()
 const video = ref<Detail>()
 const failed = ref('')
@@ -123,6 +129,7 @@ async function remove(did: string) {
 
 function init(data: Detail) {
   if (!container.value || !bar.value) return
+  const fromHistory = Number.isInteger(resumeAt) && resumeAt >= 0 && resumeAt < data.duration
   player = new Artplayer({
     container: container.value,
     url: data.videoUrl,
@@ -135,7 +142,7 @@ function init(data: Detail) {
     fullscreenWeb: true,
     setting: true,
     playbackRate: true,
-    autoPlayback: true,
+    autoPlayback: !fromHistory,
     id,
     plugins: [
       artplayerPluginDanmuku({
@@ -150,6 +157,12 @@ function init(data: Detail) {
       }),
     ],
   })
+  media.value = player.video
+  if (fromHistory && resumeAt > 0) {
+    player.once('video:loadedmetadata', () => {
+      if (player && resumeAt < player.duration) player.currentTime = resumeAt
+    })
+  }
   player.on('artplayerPluginDanmuku:config', (value) => {
     const { speed, opacity, fontSize, margin, visible } = value as Option
     prefs.value = { speed, opacity, fontSize, margin, visible }
@@ -162,6 +175,28 @@ function seek(time: number) {
   if (player) player.seek = time
 }
 
+async function loadRelated(categoryId: number) {
+  related.value = []
+  try {
+    const page = await api.videos({ page: 1, size: 11, categoryId, sort: 'hot' })
+    if (!disposed && video.value?.categoryId === categoryId) {
+      related.value = page.records.filter((v) => v.id !== id).slice(0, 10)
+    }
+  } catch {
+    // 推荐列表失败时仍可播放当前视频。
+  }
+}
+
+function applyUpdate({ title, description, coverUrl, categoryId, categoryName }: Detail) {
+  if (!video.value) return
+  const changedCategory = categoryId !== video.value.categoryId
+  if (player && coverUrl !== video.value.coverUrl) player.poster = coverUrl
+  // 原地修改元数据，避免触发播放器重新初始化或覆盖本地互动计数。
+  Object.assign(video.value, { title, description, coverUrl, categoryId, categoryName })
+  document.title = title + ' - 哔哩哔哩'
+  if (changedCategory) void loadRelated(categoryId)
+}
+
 async function load() {
   failed.value = ''
   try {
@@ -170,10 +205,7 @@ async function load() {
     if (disposed) return
     video.value = data
     document.title = data.title + ' - 哔哩哔哩'
-    api
-      .videos({ page: 1, size: 11, categoryId: data.categoryId, sort: 'hot' })
-      .then((page) => (related.value = page.records.filter((v) => v.id !== id).slice(0, 10)))
-      .catch(() => {})
+    void loadRelated(data.categoryId)
   } catch (error) {
     failed.value = error instanceof ApiError ? error.message : '视频加载失败'
   }
@@ -201,6 +233,12 @@ onBeforeUnmount(() => {
         <span><CirclePlay /> {{ numberLabel(video.playCount) }}</span>
         <span><MessageSquareText /> {{ numberLabel(video.danmakuCount) }}</span>
         <span>{{ video.createTime }}</span>
+        <VideoOwnerActions
+          v-if="video.author"
+          :video="video"
+          @updated="applyUpdate"
+          @removed="router.replace('/space/' + video.author.id)"
+        />
       </div>
     </div>
     <RouterLink v-if="video.author" :to="'/space/' + video.author.id" class="author">
@@ -216,6 +254,9 @@ onBeforeUnmount(() => {
         <div class="player" ref="container"></div>
         <div class="bar" ref="bar"></div>
       </div>
+      <p v-if="syncFailed" class="sync-failed" role="status">
+        观看进度暂未同步 <button @click="report">重试</button>
+      </p>
       <VideoActions :video-id="id" :initial="video" />
       <div class="about">
         <p v-if="video.description">{{ video.description }}</p>
@@ -331,6 +372,15 @@ h1 {
 .player-box {
   box-shadow: 0 1px 10px #1026391c;
   border-radius: 7px;
+}
+.sync-failed {
+  margin-top: 10px;
+  color: #61666d;
+  font-size: 13px;
+  button {
+    color: #008abf;
+    margin-left: 6px;
+  }
 }
 .player {
   height: auto;

@@ -7,13 +7,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import zsj.bilibilicommon.result.PageVO;
 import zsj.bilibilicommon.result.Result;
 import zsj.bilibilinteraction.pojo.dto.CoinDTO;
+import zsj.bilibilinteraction.pojo.dto.FavoriteListDTO;
 import zsj.bilibilinteraction.pojo.vo.CoinVO;
 import zsj.bilibilinteraction.pojo.vo.FavoriteVO;
 import zsj.bilibilinteraction.pojo.vo.InteractionVO;
 import zsj.bilibilinteraction.pojo.vo.LikeVO;
 import zsj.bilibilinteraction.service.InteractionService;
+import zsj.bilibilivideo.pojo.vo.VideoCardVO;
 
 /**
  * 互动相关接口：点赞、投币、收藏、状态查询。
@@ -82,6 +85,17 @@ public class InteractionController {
     @DeleteMapping("/videos/{id}/favorite")
     public Result<FavoriteVO> unfavorite(@PathVariable("id") Long id) {
         return interactionService.unfavorite(id);
+    }
+
+    /**
+     * 查询当前用户的收藏列表
+     *
+     * @param query 分页参数
+     * @return 收藏视频分页
+     */
+    @GetMapping("/users/me/favorites")
+    public Result<PageVO<VideoCardVO>> favorites(@Valid FavoriteListDTO query) {
+        return interactionService.listFavorites(query);
     }
 
     /**

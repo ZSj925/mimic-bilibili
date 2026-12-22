@@ -3,9 +3,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, onBeforeRouteLeave, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { FolderOpen, Image as ImageIcon, Loader, RefreshCw, Scissors, Upload } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
-import type { Category } from '../types'
+import type { Category, Detail } from '../types'
+
+const { original } = defineProps<{ original?: Detail }>()
+const emit = defineEmits<{
+  updated: [detail: Detail]
+  removed: []
+  cancel: []
+  saving: [saving: boolean]
+}>()
 
 interface Leaf {
   id: number
@@ -30,17 +38,17 @@ const videoEl = ref<HTMLVideoElement | null>(null),
 const videoPreview = ref(''),
   coverPreview = ref(''),
   uploadedVideo = ref(''),
-  uploadedCover = ref('')
+  uploadedCover = ref(original?.coverUrl ?? '')
 const videoReady = ref(false),
   coverFromCapture = ref(false),
   uploading = ref(false),
   probing = ref(false),
   failed = ref(false)
 const duration = ref(0),
-  categoryId = ref(0),
+  categoryId = ref(original?.categoryId ?? 0),
   progress = ref(0)
-const title = ref(''),
-  description = ref('')
+const title = ref(original?.title ?? ''),
+  description = ref(original?.description ?? '')
 const categories = ref<Category[]>([]),
   categoriesLoading = ref(false),
   categoriesFailed = ref(false)
@@ -50,9 +58,22 @@ let dragDepth = 0,
   probeToken = 0
 
 const busy = computed(() => uploading.value || probing.value)
+const shownCover = computed(() => coverPreview.value || original?.coverUrl)
+const unchanged = computed(
+  () =>
+    !!original &&
+    !coverFile.value &&
+    title.value.trim() === original.title &&
+    description.value.trim() === (original.description ?? '') &&
+    categoryId.value === original.categoryId,
+)
 const canCapture = computed(() => !!videoFile.value && videoReady.value)
 const formattedDuration = computed(() => formatDuration(duration.value))
 const stageText = computed(() => {
+  if (original) {
+    if (failed.value) return '保存失败，请重试'
+    return stage.value === 'cover' ? '正在上传封面…' : '正在保存修改…'
+  }
   if (failed.value) return '上传中断，可点击重试'
   return uploading.value
     ? { video: '正在上传视频…', cover: '正在上传封面…', publish: '正在发布投稿…', '': '准备上传…' }[
@@ -60,7 +81,10 @@ const stageText = computed(() => {
       ]
     : ''
 })
-const submitText = computed(() => (uploading.value ? '上传中…' : failed.value ? '重新发布' : '立即投稿'))
+const submitText = computed(() => {
+  if (original) return uploading.value ? '保存中…' : '保存修改'
+  return uploading.value ? '上传中…' : failed.value ? '重新发布' : '立即投稿'
+})
 const categoryGroups = computed<LeafGroup[]>(() => {
   const walk = (node: Category, trail: string[], out: Leaf[]) => {
     const children = node.children ?? []
@@ -173,12 +197,12 @@ async function pickVideo(file?: File) {
   }
 }
 
-function setCover(file: File, captured: boolean) {
+function setCover(file: File | null, captured: boolean) {
   if (coverPreview.value) URL.revokeObjectURL(coverPreview.value)
   coverFile.value = file
-  coverPreview.value = URL.createObjectURL(file)
+  coverPreview.value = file ? URL.createObjectURL(file) : ''
   coverFromCapture.value = captured
-  uploadedCover.value = ''
+  uploadedCover.value = file ? '' : original?.coverUrl ?? ''
   failed.value = false
 }
 function pickCover(file?: File) {
@@ -274,7 +298,7 @@ async function loadCategories() {
 }
 
 async function submit() {
-  if (busy.value) return
+  if (busy.value || unchanged.value) return
   const cleanTitle = title.value.trim(),
     video = videoFile.value,
     cover = coverFile.value
@@ -288,29 +312,29 @@ async function submit() {
     ElMessage.warning('简介不能超过 2000 个字符')
     return
   }
-  if (!Number.isInteger(catId) || catId <= 0) {
+  if (!categoryGroups.value.some((group) => group.leaves.some((leaf) => leaf.id === catId))) {
     ElMessage.warning('请选择视频分区')
     return
   }
-  if (!video || !videoPreview.value) {
+  if (!original && (!video || !videoPreview.value)) {
     ElMessage.warning('请先选择视频')
     return
   }
-  if (!cover) {
+  if (!cover && !uploadedCover.value) {
     ElMessage.warning('请截取当前帧或上传封面')
     return
   }
-  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 86400) {
+  if (!original && (!Number.isInteger(seconds) || seconds < 1 || seconds > 86400)) {
     ElMessage.warning('视频时长需在 1 秒至 86400 秒之间')
     return
   }
   uploading.value = true
+  emit('saving', true)
   failed.value = false
-  stage.value = uploadedVideo.value ? (uploadedCover.value ? 'publish' : 'cover') : 'video'
-  progress.value = uploadedVideo.value ? (uploadedCover.value ? 99 : 80) : 0
+  progress.value = 0
   try {
     let videoUrl = uploadedVideo.value
-    if (!videoUrl) {
+    if (!original && !videoUrl && video) {
       stage.value = 'video'
       const res = await api.upload('video', video, (percent) => {
         progress.value = Math.min(80, Math.max(0, Math.round(percent * 0.8)))
@@ -319,42 +343,51 @@ async function submit() {
       uploadedVideo.value = videoUrl
     }
     let coverUrl = uploadedCover.value
-    if (!coverUrl) {
+    if (!coverUrl && cover) {
       stage.value = 'cover'
-      progress.value = Math.max(progress.value, 80)
+      const start = original ? 0 : 80
+      progress.value = start
       const res = await api.upload('cover', cover, (percent) => {
-        progress.value = Math.min(99, 80 + Math.max(0, Math.round(percent * 0.19)))
+        progress.value = Math.min(99, start + Math.round((percent * (99 - start)) / 100))
       })
       coverUrl = res.url
       uploadedCover.value = coverUrl
     }
     stage.value = 'publish'
     progress.value = 99
-    const { id } = await api.publish({
+    const fields = {
       title: cleanTitle,
       categoryId: catId,
       description: description.value.trim(),
-      videoUrl,
       coverUrl,
-      duration: seconds,
-    })
+    }
+    if (original) {
+      const detail = await api.updateVideo(original.id, fields)
+      window.dispatchEvent(new Event('bili:video-updated'))
+      ElMessage.success('视频信息已更新')
+      emit('updated', detail)
+      return
+    }
+    const { id } = await api.publish({ ...fields, videoUrl, duration: seconds })
     progress.value = 100
     uploading.value = false
     window.dispatchEvent(new Event('bili:published'))
     ElMessage.success('投稿成功')
     await router.push(`/video/${id}`)
-  } catch {
-    // 接口错误提示由 ../api 统一处理，这里只切换为可重试状态
-    failed.value = true
+  } catch (error) {
+    // 编辑期间被删除的投稿无法再保存，通知列表或播放页清理旧数据。
+    if (original && error instanceof ApiError && error.code === 20002) emit('removed')
+    else failed.value = true
     stage.value = ''
   } finally {
     uploading.value = false
+    emit('saving', false)
   }
 }
 
 onBeforeRouteLeave(() => {
   if (uploading.value) {
-    ElMessage.info('正在上传，请稍后再离开投稿页')
+    ElMessage.info(original ? '正在保存，请稍后再离开' : '正在上传，请稍后再离开投稿页')
     return false
   }
 })
@@ -369,9 +402,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="upload-page">
+  <div class="upload-page" :class="{ editing: original }">
     <div class="shell">
-      <aside class="side">
+      <aside v-if="!original" class="side">
         <div class="side-title">创作中心</div>
         <nav aria-label="创作中心导航">
           <RouterLink class="nav-item" to="/creator/upload" active-class="active" aria-current="page"
@@ -385,12 +418,12 @@ onBeforeUnmount(() => {
         <p class="side-tip">分享你的精彩视频</p>
       </aside>
       <main class="main">
-        <header class="page-head">
+        <header v-if="!original" class="page-head">
           <h1>投稿</h1>
           <p>上传视频并完善信息，发布到哔哩哔哩</p>
         </header>
         <form class="form-card" novalidate @submit.prevent="submit">
-          <section class="block">
+          <section v-if="!original" class="block">
             <div class="block-head">
               <h2><i class="step">1</i>上传视频</h2>
               <span class="hint">支持 MP4 / WebM，最大 500MB</span>
@@ -451,18 +484,20 @@ onBeforeUnmount(() => {
           </section>
           <section class="block">
             <div class="block-head">
-              <h2><i class="step">2</i>封面与信息</h2>
+              <h2 v-if="original">视频封面</h2>
+              <h2 v-else><i class="step">2</i>封面与信息</h2>
               <span class="hint">封面支持 JPG / PNG / WebP，最大 5MB</span>
             </div>
             <div class="cover-row">
-              <div class="cover-box" :class="{ empty: !coverPreview }">
-                <img v-if="coverPreview" :src="coverPreview" alt="视频封面预览" />
+              <div class="cover-box" :class="{ empty: !shownCover }">
+                <img v-if="shownCover" :src="shownCover" alt="视频封面预览" />
                 <div v-else class="cover-empty"><ImageIcon :size="24" /><span>暂无封面</span></div>
               </div>
               <div class="cover-side">
-                <p class="cover-tip">可从视频当前画面截取封面，也可以手动上传图片作为封面。</p>
+                <p v-if="!original" class="cover-tip">可从视频当前画面截取封面，也可以手动上传图片作为封面。</p>
                 <div class="cover-actions">
                   <button
+                    v-if="!original"
                     type="button"
                     class="btn soft"
                     :disabled="busy || !canCapture"
@@ -471,7 +506,16 @@ onBeforeUnmount(() => {
                     <Scissors :size="15" />截取当前帧
                   </button>
                   <button type="button" class="btn ghost" :disabled="busy" @click="coverInput?.click()">
-                    <ImageIcon :size="15" />{{ coverFile ? '更换封面' : '上传封面' }}
+                    <ImageIcon :size="15" />{{ shownCover ? '更换封面' : '上传封面' }}
+                  </button>
+                  <button
+                    v-if="original && coverFile"
+                    type="button"
+                    class="link-btn"
+                    :disabled="busy"
+                    @click="setCover(null, false)"
+                  >
+                    恢复原封面
                   </button>
                 </div>
                 <span v-if="coverFile" class="cover-name" :title="coverFile.name">{{ coverFile.name }}</span>
@@ -570,8 +614,11 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="actions">
-            <span class="actions-note">请确认视频与信息无误后发布</span
-            ><button type="submit" class="btn primary" :disabled="busy">
+            <button v-if="original" type="button" class="btn ghost" :disabled="busy" @click="emit('cancel')">
+              取消
+            </button>
+            <span v-else class="actions-note">请确认视频与信息无误后发布</span>
+            <button type="submit" class="btn primary" :disabled="busy || unchanged">
               <Loader v-if="uploading" class="spin" :size="15" />{{ submitText }}
             </button>
           </div>
@@ -1215,6 +1262,36 @@ onBeforeUnmount(() => {
   }
   .btn.primary {
     width: 100%;
+  }
+}
+.upload-page.editing {
+  padding: 0;
+  background: #fff;
+  .shell {
+    display: block;
+  }
+  .form-card {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .cover-row {
+    flex-direction: row;
+    align-items: center;
+  }
+  .cover-box {
+    flex-basis: 38%;
+    max-width: 168px;
+  }
+  .cat-groups {
+    max-height: 22vh;
+    overflow-y: auto;
+  }
+  .actions {
+    justify-content: flex-end;
+    .btn {
+      width: auto;
+    }
   }
 }
 </style>

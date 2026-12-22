@@ -5,6 +5,7 @@ import type {
   Comment,
   Danmaku,
   Detail,
+  HistoryVideo,
   Interaction,
   Me,
   Page,
@@ -13,6 +14,7 @@ import type {
   Registration,
   User,
   Video,
+  VideoUpdate,
 } from './types'
 
 interface Result<T> {
@@ -38,7 +40,7 @@ export class ApiError extends Error {
 }
 
 // 同时兼容 HTTP 错误状态和 HTTP 200 内的业务失败，密码错误 10003 不是登录过期。
-async function request<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+async function request<T>(url: string, config?: AxiosRequestConfig, silent = false): Promise<T> {
   try {
     const { data, status } = await http.request<Result<T>>({ ...config, url, validateStatus: () => true })
     if (data?.code === 0) return data.data
@@ -49,25 +51,60 @@ async function request<T>(url: string, config?: AxiosRequestConfig): Promise<T> 
     )
   } catch (error) {
     const failure = error instanceof ApiError ? error : new ApiError(0, '连接失败，请检查网络或后端服务')
-    ElMessage.error({ message: failure.message, grouping: true })
+    if (!silent) ElMessage.error({ message: failure.message, grouping: true })
     throw failure
   }
 }
 
 const post = <T>(url: string, data?: unknown) => request<T>(url, { method: 'post', data })
 const video = (id: string) => '/videos/' + id
+const historyUrl = '/users/me/history'
+type Pagination = Pick<Query, 'page' | 'size'>
+let pendingProgress: Promise<unknown> = Promise.resolve()
+
 export const api = {
   login: (username: string, password: string) => post<string>('/auth/login', { username, password }),
   register: (body: Registration) => post<{ token: string }>('/auth/register', body),
   logout: () => post<void>('/auth/logout'),
   isLogin: () => request<boolean>('/auth/isLogin'),
   me: () => request<Me>('/users/me'),
+  favorites: (params: Pagination) => request<Page<Video>>('/users/me/favorites', { params }),
+  async history(params: Pagination) {
+    // 从播放页直接进入历史页时，等最后一次进度写入再读取。
+    await pendingProgress
+    return request<Page<HistoryVideo>>(historyUrl, { params })
+  },
+  deleteHistory: (id: string) => request<void>(historyUrl + '/' + id, { method: 'delete' }),
+  clearHistory: () => request<void>(historyUrl, { method: 'delete' }),
+  reportProgress(id: string, progressSeconds: number) {
+    // 保持上报顺序，避免较早的请求覆盖暂停或离开时的最终进度。
+    const token = sessionStorage.getItem(tokenKey)
+    const task = pendingProgress.then(() => {
+      if (sessionStorage.getItem(tokenKey) !== token) return
+      return request<{ videoId: string; progressSeconds: number; lastWatchTime: string }>(
+        video(id) + '/progress',
+        {
+          method: 'put',
+          data: { progressSeconds },
+          adapter: 'fetch',
+          fetchOptions: { keepalive: true },
+          timeout: 5000,
+        },
+        true,
+      )
+    })
+    pendingProgress = task.catch(() => {})
+    return task
+  },
   user: (id: string) => request<User>('/users/' + id),
   categories: () => request<Category[]>('/categories'),
-  videos: (params: Query & { categoryId?: number; userId?: string }) =>
+  videos: (params: Query & { categoryId?: number; userId?: string; keyword?: string }) =>
     request<Page<Video>>('/videos', { params }),
   detail: (id: string) => request<Detail>(video(id)),
+  forEdit: (id: string) => request<Detail>(video(id) + '/edit'),
+  updateVideo: (id: string, data: VideoUpdate) => request<Detail>(video(id), { method: 'put', data }),
   publish: (data: Publication) => post<{ id: string }>('/videos', data),
+  deleteVideo: (id: string) => request<void>(video(id), { method: 'delete' }),
   upload(type: 'video' | 'cover', file: File, onProgress: (percent: number) => void) {
     const data = new FormData()
     data.append('file', file)

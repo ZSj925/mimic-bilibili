@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { MessageSquareText, PlaySquare, TvMinimalPlay } from 'lucide-vue-next'
 import { dateLabel, duration, numberLabel } from '../format'
 import type { Video } from '../types'
-defineProps<{ video: Video; compact?: boolean }>()
+const props = defineProps<{ video: Video; compact?: boolean; progressSeconds?: number }>()
+const target = computed(() => {
+  const path = '/video/' + props.video.id
+  const t = props.progressSeconds
+  if (t == null) return path
+  return { path, query: { t: t > 0 && t < props.video.duration ? t : 0 } }
+})
 const failed = ref(false)
 </script>
 <template>
   <article :class="{ compact }">
-    <RouterLink class="cover" :to="'/video/' + video.id" :aria-label="video.title">
+    <RouterLink class="cover" :to="target" :aria-label="video.title">
       <img v-if="!failed" :src="video.coverUrl" loading="lazy" alt="" @error="failed = true" />
       <TvMinimalPlay v-else :size="36" />
       <span class="stats">
@@ -16,15 +22,22 @@ const failed = ref(false)
         <span><MessageSquareText /> {{ numberLabel(video.danmakuCount) }}</span>
         <time>{{ duration(video.duration) }}</time>
       </span>
+      <span
+        v-if="progressSeconds != null && video.duration > 0"
+        class="progress"
+        :style="{ width: Math.min(100, (progressSeconds / video.duration) * 100) + '%' }"
+      ></span>
     </RouterLink>
     <div class="text">
-      <RouterLink class="title" :to="'/video/' + video.id" :title="video.title">{{ video.title }}</RouterLink>
+      <RouterLink class="title" :to="target" :title="video.title">{{ video.title }}</RouterLink>
       <div class="byline">
-        <RouterLink v-if="video.author" :to="'/space/' + video.author.id"
-          ><b>UP</b> {{ video.author.nickname }}</RouterLink
-        >
-        <span v-else>未知作者</span>
-        <span>· {{ dateLabel(video.createTime) }}</span>
+        <slot name="byline">
+          <RouterLink v-if="video.author" :to="'/space/' + video.author.id"
+            ><b>UP</b> {{ video.author.nickname }}</RouterLink
+          >
+          <span v-else>未知作者</span>
+          <span>· {{ dateLabel(video.createTime) }}</span>
+        </slot>
       </div>
       <div v-if="compact" class="views">
         <PlaySquare :size="14" /> {{ numberLabel(video.playCount) }}　<MessageSquareText :size="14" />
@@ -57,6 +70,12 @@ article,
 }
 .cover:hover img {
   transform: scale(1.05);
+}
+.progress {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 3px;
+  background: var(--pink);
 }
 .stats {
   position: absolute;
@@ -100,6 +119,7 @@ time {
 }
 .byline {
   display: flex;
+  align-items: center;
   gap: 6px;
   white-space: nowrap;
 }

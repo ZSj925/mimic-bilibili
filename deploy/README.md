@@ -17,7 +17,7 @@ pnpm --dir bilibili-ui build
 
 ### 启动后端
 
-已有 IDE 后端监听 8080 时可以跳过。使用 JDK 17，准备好开发数据库和本地 `application-dev.yaml`，并确保 MySQL 可用。视频投稿还需配置 OSS。后端独立运行，Windows 本地可以在另一个 PowerShell 终端执行以下命令。
+已有 IDE 后端监听 8080 时可以跳过。使用 JDK 17，准备好开发数据库和本地 `application-dev.yaml`，并确保 MySQL 和 Redis 6.0+ 可用（本地 Redis 连接配置在 `application-dev.yaml`，保存在 DB `1`；生产环境需在部署配置中另行提供 Redis 连接和密码）。视频投稿还需配置 OSS。后端独立运行，Windows 本地可以在另一个 PowerShell 终端执行以下命令。
 
 ```powershell
 .\mvnw.cmd package

@@ -3,10 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { dateLabel } from '../format'
 import type { Sort, User, Video } from '../types'
 import Avatar from '../components/Avatar.vue'
+import VideoOwnerActions from '../components/VideoOwnerActions.vue'
 import VideoCard from '../components/VideoCard.vue'
 
+const props = defineProps<{ keyword: string }>()
 const route = useRoute()
 const auth = useAuth()
 const id = computed(() => String(route.params.id ?? ''))
@@ -49,8 +52,20 @@ async function loadVideos() {
   loading.value = true
   error.value = false
   try {
-    const data = await api.videos({ page: page.value, size, sort: sort.value, userId: id.value })
+    const data = await api.videos({
+      page: page.value,
+      size,
+      sort: sort.value,
+      userId: id.value,
+      keyword: props.keyword || undefined,
+    })
     if (seq !== videoSeq) return
+    // 删除或编辑后，当前页可能已没有匹配的投稿。
+    if (page.value > 1 && page.value > data.pages) {
+      page.value = Math.max(1, data.pages)
+      await loadVideos()
+      return
+    }
     videos.value = data.records
     total.value = data.total
     pages.value = data.pages
@@ -79,6 +94,14 @@ function go(target: number) {
   loadVideos()
 }
 
+watch(
+  () => props.keyword,
+  () => {
+    page.value = 1
+    total.value = 0
+    loadVideos()
+  },
+)
 watch(
   id,
   () => {
@@ -121,7 +144,7 @@ watch(
       <section class="works">
         <div class="bar">
           <h2>
-            投稿 <span class="muted count">{{ total }}</span>
+            {{ keyword ? '匹配投稿' : '投稿' }} <span class="muted count">{{ total }}</span>
           </h2>
           <div class="tabs" role="tablist" aria-label="投稿排序">
             <button
@@ -150,10 +173,19 @@ watch(
           <p>投稿加载失败</p>
           <button type="button" class="primary" @click="loadVideos">重试</button>
         </div>
+        <div v-else-if="!videos.length && keyword" class="state empty">
+          <p>该用户没有匹配的投稿</p>
+          <RouterLink class="primary" :to="route.path">查看全部投稿</RouterLink>
+        </div>
         <div v-else-if="!videos.length" class="state muted empty">暂无投稿</div>
         <template v-else>
           <div class="grid">
-            <VideoCard v-for="item in videos" :key="item.id" :video="item" />
+            <VideoCard v-for="item in videos" :key="item.id" :video="item">
+              <template v-if="auth.user?.id === id" #byline>
+                <time :title="item.createTime">{{ dateLabel(item.createTime) }}</time>
+                <VideoOwnerActions :video="item" compact @updated="loadVideos" @removed="loadVideos" />
+              </template>
+            </VideoCard>
           </div>
           <nav v-if="pages > 1" class="pager" aria-label="投稿分页">
             <button type="button" :disabled="page <= 1" @click="go(page - 1)">上一页</button>

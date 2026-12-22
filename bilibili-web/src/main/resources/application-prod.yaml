@@ -1,6 +1,62 @@
 # =====================================================================
-#  生产环境：所有敏感信息通过环境变量注入，禁止写死
-#  启动示例：java -jar bilibili.jar --spring.profiles.active=prod
+#  生产环境配置
+#
+#  所有连接信息与密钥均通过环境变量注入，禁止在仓库中写入真实值。
+#  启动方式：
+#    java -jar bilibili-web-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+#    或设置环境变量 SPRING_PROFILES_ACTIVE=prod
+#
+#  必填环境变量：
+#    DB_URL、DB_USERNAME、DB_PASSWORD
+#    REDIS_PASSWORD
+#  可选环境变量（括号内为默认值）：
+#    SERVER_ADDRESS（127.0.0.1）、SERVER_PORT（8080）
+#    REDIS_HOST（127.0.0.1）、REDIS_PORT（6379）、REDIS_DATABASE（1）
+#  上传功能需要（不配置时应用可启动，但上传接口不可用）：
+#    OSS_ENDPOINT、OSS_ACCESS_KEY_ID、OSS_ACCESS_KEY_SECRET、OSS_BUCKET、OSS_PUBLIC_DOMAIN
+#    OSS_DIR_PREFIX（bilibili）
+#
+#  公共配置（Sa-Token、上传大小限制等）见 application.yaml，本文件只放生产环境差异项。
 # =====================================================================
 
+server:
+  # 默认仅监听本机，由同机 Nginx 反向代理；需要直接对外时用 SERVER_ADDRESS=0.0.0.0 覆盖
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
 
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 示例：jdbc:mysql://127.0.0.1:3306/bilibili?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    # 跨主机/公网数据库请按需启用 SSL 并限制访问来源
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:1}
+      # 生产 Redis 请启用密码；若确实未启用认证，可将本行改为 ${REDIS_PASSWORD:} 或删除本行
+      password: ${REDIS_PASSWORD}
+      timeout: 3s
+
+mybatis-plus:
+  # 自定义联表/upsert SQL 位于各模块的 mapper/*.xml，生产环境同样需要加载
+  mapper-locations: "classpath*:/mapper/**/*.xml"
+
+aliyun:
+  oss:
+    # 以下 OSS 配置留空时应用仍可启动，但上传接口不可用；需要上传时通过环境变量提供
+    endpoint: ${OSS_ENDPOINT:}
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    bucket: ${OSS_BUCKET:}
+    # 公共读访问域名，末尾不要带 /
+    public-domain: ${OSS_PUBLIC_DOMAIN:}
+    dir-prefix: ${OSS_DIR_PREFIX:bilibili}
+
+logging:
+  level:
+    # 生产默认关闭 zsj 的 DEBUG SQL 日志（logback.xml 中默认是 DEBUG），排查时可临时改回 DEBUG
+    zsj: INFO

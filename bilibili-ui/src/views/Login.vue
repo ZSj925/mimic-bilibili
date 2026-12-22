@@ -4,7 +4,8 @@ import AuthForm from '../components/AuthForm.vue'
 const router = useRouter()
 const route = useRoute()
 function done() {
-  router.replace(route.query.next === 'upload' ? '/creator/upload' : '/')
+  const next = route.query.next
+  router.replace(next === 'upload' || next === 'history' || next === 'favorites' ? { name: next } : '/')
 }
 </script>
 <template>

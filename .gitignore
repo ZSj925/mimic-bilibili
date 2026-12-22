@@ -32,6 +32,7 @@ build/
 .vscode/
 
 ### 项目补充 ###
+.dsh/
 logs/
 *.log
 out/
