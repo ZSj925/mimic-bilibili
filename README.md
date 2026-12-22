@@ -33,7 +33,7 @@ bilibili-web/         启动入口、配置文件和后端测试
 bilibili-ui/          Vue 3 前端
 sql/                  建表脚本与增量迁移
 deploy/               Nginx 配置、Windows 脚本和部署说明
-docs/                 功能现状、路线与本地配置示例
+docs/                 功能现状与后续路线
 ```
 
 ## 快速开始
